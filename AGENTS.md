@@ -1,3 +1,9 @@
+# AGENTS.md - Nurschool
+
+Assistant to the nursing service for schools and diffusion of the nursing function at school in order to generate a community around it.
+
+---
+
 # AGENT CONFIGURATION
 
 This file defines the identity, behavioral expectations, and strict workflows for AI agents operating in this repository.
