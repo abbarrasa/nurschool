@@ -1,6 +1,6 @@
-# PROJECT MEMORY
+# PROJECT MEMORY - Nurschool
 
-This file tracks the project's architecture, stack decisions, and technical guidelines that must be respected across all sessions.
+This file tracks the project's architecture, stack decisions, and technical guidelines that must be respected across all sessions. Summarize or remove anything that doesn't add value.
 
 ---
 
