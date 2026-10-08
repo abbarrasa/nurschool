@@ -1,6 +1,6 @@
-# PROJECT MEMORY
+# PROJECT MEMORY - Nurschool
 
-This file tracks the project's architecture, stack decisions, and technical guidelines that must be respected across all sessions.
+This file tracks the project's architecture, stack decisions, and technical guidelines that must be respected across all sessions. Summarize or remove anything that doesn't add value.
 
 ---
 
@@ -27,6 +27,10 @@ This file tracks the project's architecture, stack decisions, and technical guid
 ---
 
 ## 3. QUALITY GATES & TESTING
+
+### Reusable Codex Feature Workflow
+- Invoke the repository skill `.agents/skills/feature/SKILL.md` with `$feature` followed by the feature description (`$ARGUMENTS` denotes the supplied text, not guaranteed host substitution). It reads the current `AGENTS.md`, `MEMORY.md`, and relevant code, then presents a read-only plan covering implementation, file changes, edge cases, user decisions, and proposed instruction/memory updates. Explicit plan approval and resolution of required decisions precede any file writes or branch changes. Native host Plan mode must also permit implementation before work starts. Approved work includes tests, PHPStan, memory updates, and the completion report; commits and pushes remain unauthorized.
+- Structural skill validation passed using `quick_validate.py` with PyYAML 6.0.3 in the temporary virtual environment `/tmp/nurschool-skill-validation-runtime-venv`. Recreate this environment if temporary files are removed. Structural validation does not verify a real feature workflow end to end. This instruction-only skill introduces no application technical debt.
 
 Every feature must implement automated coverage for the changed behavior:
 - **Unit Tests:** For isolated domain, service, and validation logic.
