@@ -10,6 +10,7 @@ final class SecurityUser implements UserInterface, PasswordAuthenticatedUserInte
 {
     private ?User $user;
     private string $identifier;
+    private ?string $passwordFingerprint = null;
 
     public function __construct(User $user)
     {
@@ -17,16 +18,22 @@ final class SecurityUser implements UserInterface, PasswordAuthenticatedUserInte
         $this->identifier = $user->getUserIdentifier();
     }
 
-    /** @return array{identifier: string} */
+    /** @return array{identifier: string, passwordFingerprint: ?string} */
     public function __serialize(): array
     {
-        return ['identifier' => $this->identifier];
+        $password = $this->user?->getPassword();
+        $passwordFingerprint = $this->user === null
+            ? $this->passwordFingerprint
+            : ($password === null ? null : hash('crc32c', $password));
+
+        return ['identifier' => $this->identifier, 'passwordFingerprint' => $passwordFingerprint];
     }
 
-    /** @param array{identifier: string} $data */
+    /** @param array{identifier: string, passwordFingerprint?: ?string} $data */
     public function __unserialize(array $data): void
     {
         $this->identifier = $data['identifier'];
+        $this->passwordFingerprint = $data['passwordFingerprint'] ?? null;
         $this->user = null;
     }
 
@@ -42,7 +49,7 @@ final class SecurityUser implements UserInterface, PasswordAuthenticatedUserInte
 
     public function getPassword(): ?string
     {
-        return $this->user?->getPassword();
+        return $this->user === null ? $this->passwordFingerprint : $this->user->getPassword();
     }
 
     /** @return list<string> */

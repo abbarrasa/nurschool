@@ -75,6 +75,26 @@ final class PasswordResetTest extends WebTestCase
         self::assertResponseStatusCodeSame(200);
     }
 
+    public function testPasswordResetInvalidatesAnExistingAuthenticatedSession(): void
+    {
+        $this->browser->jsonRequest('POST', '/api/login', ['email' => 'ana@example.com', 'password' => 'original-password']);
+        self::assertResponseStatusCodeSame(200);
+        $this->browser->request('GET', '/api/me', server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseIsSuccessful();
+
+        self::ensureKernelShutdown();
+        $resetBrowser = self::createClient();
+        $previousBrowser = $this->browser;
+        $this->browser = $resetBrowser;
+        $token = $this->requestToken();
+        $resetBrowser->jsonRequest('POST', '/api/password-resets', ['token' => $token, 'password' => 'replacement-password']);
+        self::assertResponseStatusCodeSame(200);
+        $this->browser = $previousBrowser;
+
+        $this->browser->request('GET', '/api/me', server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertSame(401, $this->browser->getResponse()->getStatusCode());
+    }
+
     public function testUnknownEmailHasIdenticalResponseWithoutEmail(): void
     {
         $this->browser->jsonRequest('POST', '/api/password-reset-requests?_locale=es', ['email' => 'unknown@example.com']);
