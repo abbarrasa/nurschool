@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createLoginForm } from '../../public/assets/login-form.js';
+import { createLoginForm } from '../../public/assets/identity/components/login-form.js';
 
 const messages = JSON.parse(readFileSync(new URL('../../translations/messages.es.json', import.meta.url)));
 

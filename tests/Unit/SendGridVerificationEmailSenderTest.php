@@ -2,9 +2,9 @@
 
 namespace Nurschool\Tests\Unit;
 
-use Nurschool\Mail\SendGrid\Template\SendGridTemplateProvider;
-use Nurschool\Mail\SendGrid\SendGridVerificationEmailSender;
-use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Infrastructure\Notification\SendGrid\Template\SendGridTemplateProvider;
+use Nurschool\Infrastructure\Notification\SendGrid\SendGridVerificationEmailSender;
+use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\MailerInterface;
 

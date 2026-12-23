@@ -7,7 +7,7 @@ $root = dirname(__DIR__, 2);
 $_SERVER['DATABASE_URL'] = $_ENV['DATABASE_URL'] = 'sqlite:///'.$argv[1];
 $kernel = new Nurschool\Kernel('test', true);
 $kernel->boot();
-$users = $kernel->getContainer()->get('test.service_container')->get(Nurschool\Repository\UserRepository::class);
+$users = $kernel->getContainer()->get('test.service_container')->get(Nurschool\Infrastructure\Identity\Persistence\UserRepository::class);
 file_put_contents($argv[2].'.ready', 'ready');
 $deadline = microtime(true) + 10;
 while (!is_file($argv[3])) {

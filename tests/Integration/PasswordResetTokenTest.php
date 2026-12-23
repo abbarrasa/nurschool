@@ -3,8 +3,8 @@
 namespace Nurschool\Tests\Integration;
 
 use Doctrine\ORM\{EntityManagerInterface, Tools\SchemaTool};
-use Nurschool\Entity\User;
-use Nurschool\Repository\UserRepository;
+use Nurschool\Domain\Identity\Entity\User;
+use Nurschool\Infrastructure\Identity\Persistence\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 final class PasswordResetTokenTest extends KernelTestCase

@@ -2,7 +2,7 @@
 
 namespace Nurschool\Tests\Unit;
 
-use Nurschool\EventSubscriber\LocalizedErrorSubscriber;
+use Nurschool\Presentation\Shared\ErrorHandling\LocalizedErrorSubscriber;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;

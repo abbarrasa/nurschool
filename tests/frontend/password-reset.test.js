@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPasswordResetForm } from '../../public/assets/password-reset-form.js';
+import { createPasswordResetForm } from '../../public/assets/identity/components/password-reset-form.js';
 
 const messages = { 'password_reset.requested': 'sent', 'password_reset.success': 'changed', 'password_reset.mismatch': 'mismatch', 'password_reset.error': 'failed' };
 function instance(request, resetting = false, clear = () => {}) {

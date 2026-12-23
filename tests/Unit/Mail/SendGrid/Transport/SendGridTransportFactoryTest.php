@@ -2,8 +2,8 @@
 
 namespace Nurschool\Tests\Unit\Mail\SendGrid\Transport;
 
-use Nurschool\Mail\SendGrid\Transport\SendGridTransportFactory;
-use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Infrastructure\Notification\SendGrid\Transport\SendGridTransportFactory;
+use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;

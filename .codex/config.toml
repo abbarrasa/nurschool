@@ -1,0 +1,3 @@
+[mcp_servers.nurschool-browser]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest", "--headless", "--isolated", "--browser", "firefox"]

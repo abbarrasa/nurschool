@@ -93,7 +93,7 @@ values are convenient for secrets and avoid URL-encoding issues in database URLs
 APP_ENV=dev
 APP_SECRET=<random-application-secret>
 APP_SHARE_DIR=var/share
-DEFAULT_URI=http://localhost:8080
+DEFAULT_URI=http://localhost:8081
 DATABASE_NAME=nurschool
 DATABASE_USER=nurschool
 DATABASE_PASSWORD=<local-application-database-password>
@@ -115,7 +115,7 @@ configuration differs from `.env`.
 
 The checkout is bind-mounted at `/var/www/nurschool` in PHP and Nginx. MariaDB uses
 the named volume `nurschool-db-data` (normally prefixed by the Compose project
-name). The current ports are host `8080` for HTTP and host `3306` for MariaDB;
+name). The current ports are host `8081` for HTTP and host `3306` for MariaDB;
 ensure they are available. The Compose file publishes both on all host interfaces.
 Docker Desktop must also be allowed to share the checkout directory.
 
@@ -243,7 +243,7 @@ Changing initialization variables later does not update users or passwords in an
 existing database volume. Preserve that volume and update existing database
 accounts deliberately rather than deleting data to repeat initialization.
 
-Open [Nurschool locally](http://localhost:8080/login) and sign in with the account
+Open [Nurschool locally](http://localhost:8081/login) and sign in with the account
 created above. No host PHP, Composer, Node.js installation, or frontend build is
 required to run the application; Node.js is needed only for frontend tests.
 
@@ -310,8 +310,13 @@ It does not use or change the configured application database.
 docker exec nurschool-php php vendor/bin/simple-phpunit tests/Functional/LoginTest.php
 docker exec -e XDEBUG_MODE=coverage nurschool-php php vendor/bin/simple-phpunit --coverage-text --coverage-clover var/coverage.xml
 docker exec nurschool-php php -d xdebug.mode=off vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+docker exec nurschool-php php -d xdebug.mode=off /usr/bin/composer architecture
 node --test tests/frontend/*.test.js
 ```
+
+The architecture command checks the declared Identity and shared layers with
+Deptrac. `deptrac.yaml` treats uncovered dependencies as failures; violations
+identify dependencies that need review before they can be allowed or removed.
 
 The frontend tests use Node's built-in test runner (Node 20+) and fake API responses;
 no npm dependencies or live external service calls are needed.
@@ -335,7 +340,7 @@ There are no runtime CDN requests or build requirements.
 The CSS framework is isolated behind a presentation theme:
 
 - `config/packages/twig.yaml`: `ui_theme` selects the theme adapter.
-- `templates/ui/bulma.html.twig`: `stylesheets()` loads the theme entry point and
+- `templates/shared/ui/bulma.html.twig`: `stylesheets()` loads the theme entry point and
   `classes(name)` maps semantic presentation names to Bulma classes.
 - `public/assets/themes/bulma.css`: imports the vendor stylesheet and contains all
   framework-specific overrides. Vendor files remain unchanged.
@@ -513,7 +518,7 @@ To send another email using the configured template provider, inject
 `MailerInterface` and `SendGridTemplateProvider`:
 
 ```php
-use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
 
 $email = (new DynamicTemplateEmail(
     $templates->getTemplateId($locale),
@@ -575,11 +580,14 @@ Targeted queue checks:
 php vendor/bin/simple-phpunit --filter 'DynamicTemplate|SendGrid|RegistrationTest'
 ```
 
-When upgrading from the earlier application-specific queue message, stop new
-registrations and drain both its pending and failed messages using the old code
-before deploying this refactor. Existing serialized `SendDynamicTemplateEmail`
-rows cannot be consumed after its class is removed; the queue schema itself is
-unchanged. Do not delete pending email rows as part of deployment.
+### Notification class migration
+
+The SendGrid message and permanent transport exception implementations now live
+under `Infrastructure/Notification/SendGrid`. The previous `Mail/SendGrid`
+class aliases were removed after confirming the local `sendgrid` and `failed`
+queues are empty. Messages serialized with the former class names are no longer
+supported; clear any such local queue rows before running the new workers. The
+project has not been deployed, so no deployed queue migration is required.
 
 ### Messenger migration regression test
 
@@ -607,7 +615,7 @@ explicit deployment repair rather than merely rerunning `migrate`.
 ## Social sign-in (Google and Facebook)
 
 Both `/login` and `/register` mount a shared Vue interface from
-`templates/security/social_login.html.twig`. Vue starts the flow with a same-origin
+`templates/identity/social_login.html.twig`. Vue starts the flow with a same-origin
 JSON POST to `/api/oauth/{provider}/start`. API Platform owns both this operation
 and the GET `/api/oauth/{provider}/callback`; both set `openapi: false` and are
 excluded from public OpenAPI documentation. They remain reachable by browsers.

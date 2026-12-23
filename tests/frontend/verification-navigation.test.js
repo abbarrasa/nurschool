@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { prepareVerificationNavigation } from '../../public/assets/verification-navigation.js';
-import { createRegistrationForm } from '../../public/assets/registration-form.js';
+import { prepareVerificationNavigation } from '../../public/assets/identity/services/verification-navigation.js';
+import { createRegistrationForm } from '../../public/assets/identity/components/registration-form.js';
 
 test('locale navigation preserves the token and query until successful verification', async () => {
     let location = new URL('https://example.com/verify-account?_locale=es&source=a%26b#secret');

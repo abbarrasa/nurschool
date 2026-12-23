@@ -4,8 +4,8 @@ namespace Nurschool\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Nurschool\Entity\{Role, User};
-use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Domain\Identity\Entity\{Role, User};
+use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -73,6 +73,26 @@ final class PasswordResetTest extends WebTestCase
         self::assertResponseStatusCodeSame(401);
         $this->browser->jsonRequest('POST', '/api/login', ['email' => 'ana@example.com', 'password' => 'replacement-password']);
         self::assertResponseStatusCodeSame(200);
+    }
+
+    public function testPasswordResetInvalidatesAnExistingAuthenticatedSession(): void
+    {
+        $this->browser->jsonRequest('POST', '/api/login', ['email' => 'ana@example.com', 'password' => 'original-password']);
+        self::assertResponseStatusCodeSame(200);
+        $this->browser->request('GET', '/api/me', server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseIsSuccessful();
+
+        self::ensureKernelShutdown();
+        $resetBrowser = self::createClient();
+        $previousBrowser = $this->browser;
+        $this->browser = $resetBrowser;
+        $token = $this->requestToken();
+        $resetBrowser->jsonRequest('POST', '/api/password-resets', ['token' => $token, 'password' => 'replacement-password']);
+        self::assertResponseStatusCodeSame(200);
+        $this->browser = $previousBrowser;
+
+        $this->browser->request('GET', '/api/me', server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertSame(401, $this->browser->getResponse()->getStatusCode());
     }
 
     public function testUnknownEmailHasIdenticalResponseWithoutEmail(): void
@@ -278,7 +298,7 @@ final class PasswordResetTest extends WebTestCase
                 self::assertResponseIsSuccessful();
                 self::assertResponseHeaderSame('Referrer-Policy', 'no-referrer');
                 self::assertSelectorExists('#password-reset-app');
-                self::assertSelectorExists('script[src="/assets/password-reset.js"]');
+                self::assertSelectorExists('script[src="/assets/identity/views/password-reset.js"]');
             }
         }
         $this->browser->request('GET', '/login');

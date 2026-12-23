@@ -71,7 +71,8 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
-        ]
+        ],
+        "architecture": "deptrac analyse --config-file=deptrac.yaml --fail-on-uncovered"
     },
     "conflict": {
         "symfony/symfony": "*"
@@ -83,6 +84,7 @@
         }
     },
     "require-dev": {
+        "deptrac/deptrac": "^3.0",
         "phpstan/phpstan": "^2.2",
         "phpstan/phpstan-doctrine": "^2.0",
         "symfony/browser-kit": "7.4.*",

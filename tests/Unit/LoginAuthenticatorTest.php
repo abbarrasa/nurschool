@@ -2,7 +2,7 @@
 
 namespace Nurschool\Tests\Unit;
 
-use Nurschool\Security\LoginAuthenticator;
+use Nurschool\Infrastructure\Identity\Security\LoginAuthenticator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;

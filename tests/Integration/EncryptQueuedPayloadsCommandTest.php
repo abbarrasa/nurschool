@@ -3,9 +3,10 @@
 namespace Nurschool\Tests\Integration;
 
 use Doctrine\DBAL\Connection;
-use Nurschool\Command\EncryptQueuedPayloadsCommand;
-use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
-use Nurschool\Messenger\PayloadCipher;
+use Nurschool\Presentation\Shared\Console\EncryptQueuedPayloadsCommand;
+use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Infrastructure\Shared\Encryption\PayloadCipher;
+use Nurschool\Infrastructure\Shared\Messaging\QueuedPayloadEncryptor;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
@@ -79,7 +80,7 @@ final class EncryptQueuedPayloadsCommandTest extends KernelTestCase
         $original = new CommandTester(self::getContainer()->get(EncryptQueuedPayloadsCommand::class));
         self::assertSame(0, $original->execute([]));
         $before = $this->connection->fetchAllAssociative('SELECT * FROM messenger_messages ORDER BY id');
-        $wrongKey = new CommandTester(new EncryptQueuedPayloadsCommand($this->connection, new PayloadCipher(base64_encode(str_repeat('x', 32)))));
+        $wrongKey = new CommandTester(new EncryptQueuedPayloadsCommand(new QueuedPayloadEncryptor($this->connection, new PayloadCipher(base64_encode(str_repeat('x', 32))))));
         self::assertSame(1, $wrongKey->execute([]));
         self::assertSame($before, $this->connection->fetchAllAssociative('SELECT * FROM messenger_messages ORDER BY id'));
     }

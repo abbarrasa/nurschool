@@ -4,12 +4,13 @@ namespace Nurschool\Tests\Integration;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Nurschool\Command\CreateSuperAdminCommand;
-use Nurschool\Entity\Role;
-use Nurschool\Entity\User;
-use Nurschool\Repository\RoleRepository;
-use Nurschool\Repository\UserRepository;
-use Nurschool\Validation\SuperAdminCredentialsValidator;
+use Nurschool\Presentation\Identity\Console\CreateSuperAdminCommand;
+use Nurschool\Domain\Identity\Entity\Role;
+use Nurschool\Domain\Identity\Entity\User;
+use Nurschool\Infrastructure\Identity\Security\SecurityUser;
+use Nurschool\Infrastructure\Identity\Persistence\RoleRepository;
+use Nurschool\Infrastructure\Identity\Persistence\UserRepository;
+use Nurschool\Application\Identity\Validation\SuperAdminCredentialsValidator;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -76,7 +77,7 @@ final class CreateSuperAdminCommandTest extends WebTestCase
         self::assertNotNull($user);
         self::assertSame(['ROLE_SUPER_ADMIN'], $user->getRoles());
         self::assertNotSame($password, $user->getPassword());
-        self::assertTrue(self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, $password));
+        self::assertTrue(self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid(new SecurityUser($user), $password));
         self::assertSame(1, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM user_role'));
         self::assertSame('app.roles.super_admin', $this->em->getRepository(Role::class)->findOneBy(['name' => 'ROLE_SUPER_ADMIN'])->getTranslationId());
         $this->browser->jsonRequest('POST', '/api/login', ['email' => 'admin@example.com', 'password' => $password]);
@@ -195,10 +196,15 @@ final class CreateSuperAdminCommandTest extends WebTestCase
         $this->em->flush();
         // Simulate a stale duplicate check while exercising the real DB constraint and transaction.
         $staleRepository = $this->createMock(UserRepository::class);
-        $staleRepository->method('findOneBy')->willReturn(null);
-        $command = new CreateSuperAdminCommand($staleRepository,
-            self::getContainer()->get(RoleRepository::class), $this->em,
-            self::getContainer()->get(UserPasswordHasherInterface::class), new SuperAdminCredentialsValidator());
+        $staleRepository->method('findByEmail')->willReturn(null);
+        $handler = new \Nurschool\Application\Identity\Administration\CreateSuperAdminHandler(
+            $staleRepository,
+            self::getContainer()->get(RoleRepository::class),
+            new \Nurschool\Infrastructure\Identity\Persistence\DoctrineIdentityPersistence($this->em),
+            self::getContainer()->get(\Nurschool\Application\Identity\Contract\PasswordHasher::class),
+            new SuperAdminCredentialsValidator(),
+        );
+        $command = new CreateSuperAdminCommand($staleRepository, $handler, new SuperAdminCredentialsValidator());
         $tester = new CommandTester($command);
         $tester->setInputs(['admin@example.com', 'test-password-123', 'test-password-123']);
         $tester->execute([]);

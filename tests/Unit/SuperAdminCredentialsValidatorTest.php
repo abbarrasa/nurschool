@@ -2,7 +2,7 @@
 
 namespace Nurschool\Tests\Unit;
 
-use Nurschool\Validation\SuperAdminCredentialsValidator;
+use Nurschool\Application\Identity\Validation\SuperAdminCredentialsValidator;
 use PHPUnit\Framework\TestCase;
 
 final class SuperAdminCredentialsValidatorTest extends TestCase

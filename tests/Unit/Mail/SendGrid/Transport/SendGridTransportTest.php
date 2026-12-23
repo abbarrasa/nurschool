@@ -2,9 +2,9 @@
 
 namespace Nurschool\Tests\Unit\Mail\SendGrid\Transport;
 
-use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
-use Nurschool\Mail\SendGrid\Transport\SendGridTransport;
-use Nurschool\Mail\SendGrid\Transport\Exception\PermanentTransportException;
+use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Infrastructure\Notification\SendGrid\Transport\SendGridTransport;
+use Nurschool\Infrastructure\Notification\SendGrid\Transport\Exception\PermanentTransportException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpClient\Exception\TransportException as HttpException;

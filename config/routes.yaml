@@ -9,6 +9,6 @@
 
 controllers:
     resource:
-        path: ../src/Controller/
-        namespace: Nurschool\Controller
+        path: ../src/Presentation/Identity/Controller/
+        namespace: Nurschool\Presentation\Identity\Controller
     type: attribute

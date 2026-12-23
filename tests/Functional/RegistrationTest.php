@@ -4,7 +4,7 @@ namespace Nurschool\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Nurschool\Entity\{Role, User};
+use Nurschool\Domain\Identity\Entity\{Role, User};
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
@@ -42,7 +42,7 @@ final class RegistrationTest extends WebTestCase
         $queued = iterator_to_array($transport->all(), false)[0]->getMessage();
         self::assertInstanceOf(\Symfony\Component\Mailer\Messenger\SendEmailMessage::class, $queued);
         $email = $queued->getMessage();
-        self::assertInstanceOf(\Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail::class, $email);
+        self::assertInstanceOf(\Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail::class, $email);
         self::assertSame('new@example.com', $email->getTo()[0]->getAddress());
         self::assertSame('d-'.str_repeat('a', 32), $email->getTemplateId());
         self::assertSame(1, preg_match('/#([a-f0-9]{64})/', $email->getTemplateData()['url'], $matches));
@@ -131,7 +131,7 @@ final class RegistrationTest extends WebTestCase
             self::assertResponseIsSuccessful();
             self::assertSelectorExists('select[multiple]');
             self::assertSelectorExists('input[autocomplete="new-password"][required]');
-            self::assertSelectorExists('script[src="/assets/registration.js"]');
+            self::assertSelectorExists('script[src="/assets/identity/views/registration.js"]');
         }
         $this->browser->request('GET', '/verify-account');
         self::assertResponseIsSuccessful();

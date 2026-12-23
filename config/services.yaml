@@ -41,21 +41,68 @@ services:
     Nurschool\:
         resource: '../src/'
         exclude:
-            - '../src/OAuth/Provider/ProviderRequest.php'
-            - '../src/Mail/SendGrid/Message/'
-            - '../src/Mail/SendGrid/Transport/SendGridTransport.php'
-            - '../src/Mail/SendGrid/Transport/Exception/'
+            - '../src/Application/Identity/Registration/*Command.php'
+            - '../src/Application/Identity/PasswordReset/*Command.php'
+            - '../src/Application/Identity/Administration/*Command.php'
+            - '../src/Application/Identity/Query/GetCurrentUserQuery.php'
+            - '../src/Application/Identity/Query/CurrentUserData.php'
+            - '../src/Infrastructure/Identity/OAuth/Provider/ProviderRequest.php'
+            - '../src/Infrastructure/Notification/SendGrid/Message/'
+            - '../src/Infrastructure/Notification/SendGrid/Transport/SendGridTransport.php'
+            - '../src/Infrastructure/Notification/SendGrid/Transport/Exception/'
+
+    Nurschool\Application\Identity\Contract\PasswordHasher:
+        alias: Nurschool\Infrastructure\Identity\Security\SymfonyPasswordHasher
+
+    Nurschool\Domain\Identity\Repository\UserRepository:
+        alias: Nurschool\Infrastructure\Identity\Persistence\UserRepository
+
+    Nurschool\Domain\Identity\Repository\RoleRepository:
+        alias: Nurschool\Infrastructure\Identity\Persistence\RoleRepository
+
+    Nurschool\Application\Identity\Contract\IdentityPersistence:
+        alias: Nurschool\Infrastructure\Identity\Persistence\DoctrineIdentityPersistence
+
+    Nurschool\Application\Identity\Contract\PasswordResetRequestLimiter:
+        alias: Nurschool\Infrastructure\Identity\RateLimit\SymfonyPasswordResetRequestLimiter
+
+    Nurschool\Infrastructure\Identity\RateLimit\SymfonyPasswordResetRequestLimiter:
+        arguments:
+            $limiter: '@limiter.password_reset_requests'
+
+    Nurschool\Application\Identity\Registration\RegisterUserHandler:
+        arguments:
+            $ttl: '%env(int:REGISTRATION_TTL)%'
+
+    Nurschool\Application\Identity\PasswordReset\PasswordResetPolicy:
+        arguments:
+            $ttl: '%env(int:PASSWORD_RESET_TTL)%'
+
+    Nurschool\Domain\Identity\Repository\SocialIdentityRepository:
+        alias: Nurschool\Infrastructure\Identity\Persistence\DoctrineSocialIdentityRepository
+
+    Nurschool\Application\Identity\Contract\CurrentIdentity:
+        alias: Nurschool\Infrastructure\Identity\Security\SymfonyCurrentIdentity
+
+    Nurschool\Application\Identity\OAuth\OAuthAuthorizationFlow:
+        alias: Nurschool\Infrastructure\Identity\OAuth\Flow
+
+    Nurschool\Application\Identity\OAuth\OAuthProviderGateway:
+        alias: Nurschool\Infrastructure\Identity\OAuth\ProviderClient
+
+    Nurschool\Application\Shared\Messaging\EncryptLegacyQueuedMessages:
+        alias: Nurschool\Infrastructure\Shared\Messaging\QueuedPayloadEncryptor
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
-    Nurschool\Mail\PasswordResetEmailSender:
-        alias: Nurschool\Mail\SendGrid\SendGridPasswordResetEmailSender
+    Nurschool\Application\Notification\Contract\PasswordResetEmailSender:
+        alias: Nurschool\Infrastructure\Notification\SendGrid\SendGridPasswordResetEmailSender
 
-    Nurschool\Mail\VerificationEmailSender:
-        alias: Nurschool\Mail\SendGrid\SendGridVerificationEmailSender
+    Nurschool\Application\Notification\Contract\VerificationEmailSender:
+        alias: Nurschool\Infrastructure\Notification\SendGrid\SendGridVerificationEmailSender
 
-    Nurschool\Mail\SendGrid\Template\SendGridTemplateProvider:
+    Nurschool\Infrastructure\Notification\SendGrid\Template\SendGridTemplateProvider:
         arguments:
             $defaultLocale: '%kernel.default_locale%'
             $templates:
@@ -68,24 +115,24 @@ services:
 
     sendgrid.http_client: '@http_client'
 
-    Nurschool\Mail\SendGrid\Transport\SendGridTransportFactory:
+    Nurschool\Infrastructure\Notification\SendGrid\Transport\SendGridTransportFactory:
         arguments:
             $client: '@sendgrid.http_client'
         tags: ['mailer.transport_factory']
 
     oauth.http_client: '@http_client'
 
-    Nurschool\OAuth\ProviderClient:
+    Nurschool\Infrastructure\Identity\OAuth\ProviderClient:
         arguments:
             $client: '@oauth.http_client'
             $baseUrl: '%env(OAUTH_BASE_URL)%'
 
-    Nurschool\OAuth\Provider\GoogleProvider:
+    Nurschool\Infrastructure\Identity\OAuth\Provider\GoogleProvider:
         arguments:
             $clientId: '%env(OAUTH_GOOGLE_CLIENT_ID)%'
             $clientSecret: '%env(OAUTH_GOOGLE_CLIENT_SECRET)%'
 
-    Nurschool\OAuth\Provider\FacebookProvider:
+    Nurschool\Infrastructure\Identity\OAuth\Provider\FacebookProvider:
         arguments:
             $clientId: '%env(OAUTH_FACEBOOK_CLIENT_ID)%'
             $clientSecret: '%env(OAUTH_FACEBOOK_CLIENT_SECRET)%'

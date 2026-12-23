@@ -2,7 +2,7 @@
 
 namespace Nurschool\Tests\Unit;
 
-use Nurschool\OAuth\Provider\{FacebookProvider, GoogleProvider, ProviderInterface};
+use Nurschool\Infrastructure\Identity\OAuth\Provider\{FacebookProvider, GoogleProvider, ProviderInterface};
 use PHPUnit\Framework\TestCase;
 
 final class OAuthProviderTest extends TestCase

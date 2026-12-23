@@ -16,7 +16,7 @@ services:
     container_name: nurschool-web
     image: nginx:alpine
     ports:
-      - "8080:80"
+      - "8081:80"
     volumes:
       - .:/var/www/nurschool:cached,z
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro

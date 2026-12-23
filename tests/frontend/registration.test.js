@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRegistrationForm } from '../../public/assets/registration-form.js';
+import { createRegistrationForm } from '../../public/assets/identity/components/registration-form.js';
 
 const messages = { 'registration.success': 'sent', 'registration.verified': 'verified', 'registration.error': 'failed' };
 function instance(request, token = '') {
