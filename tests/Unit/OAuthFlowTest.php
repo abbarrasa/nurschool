@@ -2,7 +2,7 @@
 
 namespace Nurschool\Tests\Unit;
 
-use Nurschool\OAuth\Flow;
+use Nurschool\Infrastructure\Identity\OAuth\Flow;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Session\{Session, Storage\MockArraySessionStorage};
 

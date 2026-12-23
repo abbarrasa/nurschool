@@ -4,7 +4,7 @@ namespace Nurschool\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Nurschool\Entity\{Role, User};
+use Nurschool\Domain\Identity\Entity\{Role, User};
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
@@ -131,7 +131,7 @@ final class RegistrationTest extends WebTestCase
             self::assertResponseIsSuccessful();
             self::assertSelectorExists('select[multiple]');
             self::assertSelectorExists('input[autocomplete="new-password"][required]');
-            self::assertSelectorExists('script[src="/assets/registration.js"]');
+            self::assertSelectorExists('script[src="/assets/identity/views/registration.js"]');
         }
         $this->browser->request('GET', '/verify-account');
         self::assertResponseIsSuccessful();

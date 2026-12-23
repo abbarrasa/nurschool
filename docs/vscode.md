@@ -66,7 +66,11 @@ PHP and JavaScript diagnostics run on save; Twiggy also runs Twig-CS-Fixer again
 saved files. Symfony's `lint:twig` task is the authoritative check for registered
 Twig extensions and functions. No tool automatically reformats application files.
 
-Only the shared settings, tasks and recommendations are tracked under `.vscode/`.
+Shared browser MCP configuration is provided in `.vscode/mcp.json`. See
+[AI browser setup](ai-browser.md) for runtime requirements and configuration for
+Codex, Cursor, Claude Code and other MCP clients.
+
+Shared settings, tasks, recommendations and MCP configuration belong under `.vscode/`.
 Other local editor files remain ignored. If opening the folder inside a Dev
 Container instead, change the PHP executable settings to `/usr/local/bin/php` in
 that environment; the host adapter is intended for the local VS Code window.

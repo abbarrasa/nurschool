@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSocialLogin } from '../../public/assets/social-login-form.js';
+import { createSocialLogin } from '../../public/assets/identity/components/social-login-form.js';
 
 test('social login redirects using the API and permits retries after errors', async () => {
     let calls = 0;

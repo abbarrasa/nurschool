@@ -4,7 +4,7 @@ namespace Nurschool\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Nurschool\Entity\{Role, User, SocialIdentity};
+use Nurschool\Domain\Identity\Entity\{Role, User, SocialIdentity};
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpClient\Response\MockResponse;
 

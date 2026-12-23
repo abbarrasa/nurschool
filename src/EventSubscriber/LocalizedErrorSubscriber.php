@@ -2,7 +2,8 @@
 
 namespace Nurschool\EventSubscriber;
 
-use Nurschool\PasswordReset\InvalidPasswordException;
+use Nurschool\Application\Identity\PasswordReset\InvalidPasswordException;
+use Nurschool\Application\Identity\Exception\{IdentityConflict, InvalidIdentityInput, PasswordResetRequestLimitExceeded};
 
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -25,6 +26,14 @@ final readonly class LocalizedErrorSubscriber implements EventSubscriberInterfac
         $exception = $event->getThrowable();
         $status = $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : 500;
         $headers = $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [];
+        if ($exception instanceof InvalidIdentityInput) {
+            $status = 422;
+        } elseif ($exception instanceof IdentityConflict) {
+            $status = 409;
+        } elseif ($exception instanceof PasswordResetRequestLimitExceeded) {
+            $status = 429;
+            $headers['Retry-After'] = (string) $exception->retryAfter;
+        }
         $headers['Cache-Control'] = 'no-store, private';
         $key = in_array($status, [400, 401, 403, 404, 405, 415, 422, 429], true) ? 'error.'.$status : 'error.generic';
         $request = $event->getRequest();
@@ -55,7 +64,7 @@ final readonly class LocalizedErrorSubscriber implements EventSubscriberInterfac
 
             return;
         }
-        $event->setResponse(new Response($this->twig->render('error.html.twig', [
+        $event->setResponse(new Response($this->twig->render('shared/error.html.twig', [
             'status' => $status, 'message' => $message,
         ]), $status, $headers));
     }

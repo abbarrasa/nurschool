@@ -2,8 +2,8 @@
 
 namespace Nurschool\Tests\Unit;
 
-use Nurschool\OAuth\ProviderClient;
-use Nurschool\OAuth\Provider\{GoogleProvider, FacebookProvider, ProviderInterface, ProviderRequest};
+use Nurschool\Infrastructure\Identity\OAuth\ProviderClient;
+use Nurschool\Infrastructure\Identity\OAuth\Provider\{GoogleProvider, FacebookProvider, ProviderInterface, ProviderRequest};
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;

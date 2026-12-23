@@ -3,7 +3,7 @@
 namespace Nurschool\Tests\Unit\Mail\SendGrid\Transport;
 
 use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
-use Nurschool\Mail\SendGrid\Transport\SendGridTransport;
+use Nurschool\Infrastructure\Notification\SendGrid\Transport\SendGridTransport;
 use Nurschool\Mail\SendGrid\Transport\Exception\PermanentTransportException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;

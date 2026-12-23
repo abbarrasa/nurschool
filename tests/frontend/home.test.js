@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHomeView } from '../../public/assets/home-view.js';
+import { createHomeView } from '../../public/assets/identity/components/home-view.js';
 
 const messages = JSON.parse(readFileSync(new URL('../../translations/messages.es.json', import.meta.url)));
 

@@ -2,8 +2,10 @@
 
 namespace Nurschool\Tests\Unit;
 
-use Nurschool\Mail\SendGrid\{Message\DynamicTemplateEmail, SendGridPasswordResetEmailSender, Template\SendGridTemplateProvider};
-use Nurschool\PasswordReset\PasswordResetPolicy;
+use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Infrastructure\Notification\SendGrid\SendGridPasswordResetEmailSender;
+use Nurschool\Infrastructure\Notification\SendGrid\Template\SendGridTemplateProvider;
+use Nurschool\Application\Identity\PasswordReset\PasswordResetPolicy;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\MailerInterface;
 

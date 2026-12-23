@@ -93,7 +93,7 @@ values are convenient for secrets and avoid URL-encoding issues in database URLs
 APP_ENV=dev
 APP_SECRET=<random-application-secret>
 APP_SHARE_DIR=var/share
-DEFAULT_URI=http://localhost:8080
+DEFAULT_URI=http://localhost:8081
 DATABASE_NAME=nurschool
 DATABASE_USER=nurschool
 DATABASE_PASSWORD=<local-application-database-password>
@@ -115,7 +115,7 @@ configuration differs from `.env`.
 
 The checkout is bind-mounted at `/var/www/nurschool` in PHP and Nginx. MariaDB uses
 the named volume `nurschool-db-data` (normally prefixed by the Compose project
-name). The current ports are host `8080` for HTTP and host `3306` for MariaDB;
+name). The current ports are host `8081` for HTTP and host `3306` for MariaDB;
 ensure they are available. The Compose file publishes both on all host interfaces.
 Docker Desktop must also be allowed to share the checkout directory.
 
@@ -243,7 +243,7 @@ Changing initialization variables later does not update users or passwords in an
 existing database volume. Preserve that volume and update existing database
 accounts deliberately rather than deleting data to repeat initialization.
 
-Open [Nurschool locally](http://localhost:8080/login) and sign in with the account
+Open [Nurschool locally](http://localhost:8081/login) and sign in with the account
 created above. No host PHP, Composer, Node.js installation, or frontend build is
 required to run the application; Node.js is needed only for frontend tests.
 
@@ -335,7 +335,7 @@ There are no runtime CDN requests or build requirements.
 The CSS framework is isolated behind a presentation theme:
 
 - `config/packages/twig.yaml`: `ui_theme` selects the theme adapter.
-- `templates/ui/bulma.html.twig`: `stylesheets()` loads the theme entry point and
+- `templates/shared/ui/bulma.html.twig`: `stylesheets()` loads the theme entry point and
   `classes(name)` maps semantic presentation names to Bulma classes.
 - `public/assets/themes/bulma.css`: imports the vendor stylesheet and contains all
   framework-specific overrides. Vendor files remain unchanged.
@@ -607,7 +607,7 @@ explicit deployment repair rather than merely rerunning `migrate`.
 ## Social sign-in (Google and Facebook)
 
 Both `/login` and `/register` mount a shared Vue interface from
-`templates/security/social_login.html.twig`. Vue starts the flow with a same-origin
+`templates/identity/social_login.html.twig`. Vue starts the flow with a same-origin
 JSON POST to `/api/oauth/{provider}/start`. API Platform owns both this operation
 and the GET `/api/oauth/{provider}/callback`; both set `openapi: false` and are
 excluded from public OpenAPI documentation. They remain reachable by browsers.

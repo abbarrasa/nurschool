@@ -7,9 +7,7 @@ security:
     providers:
         # used to reload user from session & other features (e.g. switch_user)
         app_user_provider:
-            entity:
-                class: Nurschool\Entity\User
-                property: email
+            id: Nurschool\Infrastructure\Identity\Security\DomainUserProvider
 
     firewalls:
         dev:
@@ -18,13 +16,13 @@ security:
             security: false
         main:
             lazy: true
-            user_checker: Nurschool\Security\VerifiedUserChecker
+            user_checker: Nurschool\Infrastructure\Identity\Security\VerifiedUserChecker
             provider: app_user_provider
 
             custom_authenticators:
-                - Nurschool\Security\SocialAuthenticator
-                - Nurschool\Security\LoginAuthenticator
-            entry_point: Nurschool\Security\AuthenticationEntryPoint
+                - Nurschool\Infrastructure\Identity\Security\SocialAuthenticator
+                - Nurschool\Infrastructure\Identity\Security\LoginAuthenticator
+            entry_point: Nurschool\Infrastructure\Identity\Security\AuthenticationEntryPoint
             logout:
                 path: nurschool_logout
                 target: nurschool_login

@@ -2,7 +2,7 @@
 
 namespace Nurschool\Tests\Unit;
 
-use Nurschool\PasswordReset\PasswordResetPolicy;
+use Nurschool\Application\Identity\PasswordReset\PasswordResetPolicy;
 use PHPUnit\Framework\TestCase;
 
 final class PasswordResetPolicyTest extends TestCase

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createLoginForm } from '../../public/assets/login-form.js';
-import { createHomeView } from '../../public/assets/home-view.js';
-import { localizedRequest } from '../../public/assets/i18n.js';
+import { createLoginForm } from '../../public/assets/identity/components/login-form.js';
+import { createHomeView } from '../../public/assets/identity/components/home-view.js';
+import { localizedRequest } from '../../public/assets/shared/services/i18n.js';
 
 for (const locale of ['es', 'en']) {
     const messages = JSON.parse(readFileSync(new URL(`../../translations/messages.${locale}.json`, import.meta.url)));

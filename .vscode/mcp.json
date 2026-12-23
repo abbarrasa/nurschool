@@ -1,0 +1,16 @@
+{
+  "servers": {
+    "nurschool-browser": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--headless",
+        "--isolated",
+        "--browser",
+        "firefox"
+      ]
+    }
+  }
+}

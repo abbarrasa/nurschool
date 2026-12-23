@@ -4,7 +4,7 @@ namespace Nurschool\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Nurschool\Entity\{Role, User};
+use Nurschool\Domain\Identity\Entity\{Role, User};
 use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -278,7 +278,7 @@ final class PasswordResetTest extends WebTestCase
                 self::assertResponseIsSuccessful();
                 self::assertResponseHeaderSame('Referrer-Policy', 'no-referrer');
                 self::assertSelectorExists('#password-reset-app');
-                self::assertSelectorExists('script[src="/assets/password-reset.js"]');
+                self::assertSelectorExists('script[src="/assets/identity/views/password-reset.js"]');
             }
         }
         $this->browser->request('GET', '/login');

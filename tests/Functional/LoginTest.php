@@ -4,7 +4,7 @@ namespace Nurschool\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Nurschool\Entity\User;
+use Nurschool\Domain\Identity\Entity\User;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
@@ -35,7 +35,7 @@ final class LoginTest extends WebTestCase
         self::assertSelectorExists('input[type="email"][required]');
         self::assertSelectorExists('input[type="password"][autocomplete="current-password"]');
         self::assertSelectorExists('[role="alert"]');
-        self::assertSelectorExists('script[src="/assets/login.js"]');
+        self::assertSelectorExists('script[src="/assets/identity/views/login.js"]');
     }
 
     public function testLoginPersistsSessionAndDoesNotExposePassword(): void
@@ -190,7 +190,7 @@ final class LoginTest extends WebTestCase
                 .'{% macro classes(name) %}alternative-{{ name }}{% endmacro %}']),
             $twig->getLoader(),
         ]));
-        foreach (['security/login.html.twig', 'home/index.html.twig'] as $template) {
+        foreach (['identity/login.html.twig', 'identity/home.html.twig'] as $template) {
             $html = $twig->render($template, ['ui_theme' => 'ui/alternative.html.twig']);
             self::assertStringContainsString('/alternative.css', $html);
             self::assertStringContainsString('alternative-panel', $html);
