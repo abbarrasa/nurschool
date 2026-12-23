@@ -2,7 +2,8 @@
 
 namespace Nurschool\Tests\Unit;
 
-use Nurschool\Messenger\{EncryptedQueueSerializer, PayloadCipher};
+use Nurschool\Infrastructure\Shared\Messaging\EncryptedQueueSerializer;
+use Nurschool\Infrastructure\Shared\Encryption\PayloadCipher;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 use Symfony\Component\Messenger\Envelope;

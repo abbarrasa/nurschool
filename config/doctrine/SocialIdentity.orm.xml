@@ -3,6 +3,7 @@
                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                   xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
     <entity name="Nurschool\Domain\Identity\Entity\SocialIdentity" table="social_identity">
+        <indexes><index name="IDX_SOCIAL_USER" columns="user_id" /></indexes>
         <unique-constraints><unique-constraint name="UNIQ_SOCIAL_SUBJECT" fields="provider,subject" /></unique-constraints>
         <id name="id" type="integer" column="id"><generator strategy="IDENTITY" /></id>
         <field name="provider" type="string" length="20" />

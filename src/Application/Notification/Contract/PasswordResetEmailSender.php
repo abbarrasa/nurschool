@@ -4,5 +4,5 @@ namespace Nurschool\Application\Notification\Contract;
 
 interface PasswordResetEmailSender
 {
-    public function send(string $recipient, string $token, string $locale): void;
+    public function send(string $recipient, string $token, string $locale, int $ttl): void;
 }

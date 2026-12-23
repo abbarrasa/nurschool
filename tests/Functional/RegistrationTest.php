@@ -42,7 +42,7 @@ final class RegistrationTest extends WebTestCase
         $queued = iterator_to_array($transport->all(), false)[0]->getMessage();
         self::assertInstanceOf(\Symfony\Component\Mailer\Messenger\SendEmailMessage::class, $queued);
         $email = $queued->getMessage();
-        self::assertInstanceOf(\Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail::class, $email);
+        self::assertInstanceOf(\Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail::class, $email);
         self::assertSame('new@example.com', $email->getTo()[0]->getAddress());
         self::assertSame('d-'.str_repeat('a', 32), $email->getTemplateId());
         self::assertSame(1, preg_match('/#([a-f0-9]{64})/', $email->getTemplateData()['url'], $matches));

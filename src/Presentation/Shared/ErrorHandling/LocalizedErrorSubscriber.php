@@ -1,6 +1,6 @@
 <?php
 
-namespace Nurschool\EventSubscriber;
+namespace Nurschool\Presentation\Shared\ErrorHandling;
 
 use Nurschool\Application\Identity\PasswordReset\InvalidPasswordException;
 use Nurschool\Application\Identity\Exception\{IdentityConflict, InvalidIdentityInput, PasswordResetRequestLimitExceeded};

@@ -49,7 +49,7 @@ final readonly class RequestPasswordResetHandler
         try {
             $this->persistence->transaction(function () use ($email, $token, $locale): void {
                 $this->persistence->flush();
-                $this->sender->send($email, $token, $locale);
+                $this->sender->send($email, $token, $locale, $this->policy->ttl);
             });
         } catch (\Throwable $exception) {
             // Doctrine rolls back before rethrowing. Keep delivery outages from revealing accounts.

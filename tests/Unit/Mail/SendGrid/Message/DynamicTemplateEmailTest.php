@@ -2,7 +2,7 @@
 
 namespace Nurschool\Tests\Unit\Mail\SendGrid\Message;
 
-use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\SentMessage;

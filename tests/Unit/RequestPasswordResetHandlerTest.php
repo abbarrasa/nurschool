@@ -34,7 +34,7 @@ final class RequestPasswordResetHandlerTest extends TestCase
             $expiry = new \ReflectionProperty(User::class, 'passwordResetExpiresAt');
             self::assertEquals($clock->now()->modify('+'.$ttl.' seconds'), $expiry->getValue($user));
             return true;
-        }), 'en');
+        }), 'en', $ttl);
         $service = new RequestPasswordResetHandler($clock, new PasswordResetPolicy($ttl), new SymfonyPasswordResetRequestLimiter(new RateLimiterFactory(['id' => 'reset', 'policy' => 'fixed_window', 'limit' => 3, 'interval' => '1 hour'], new InMemoryStorage())), $em, $users, new SuperAdminCredentialsValidator(), $sender, new \Psr\Log\NullLogger());
         $service->handle(new RequestPasswordResetCommand(' ANA@example.com ', 'en'));
     }

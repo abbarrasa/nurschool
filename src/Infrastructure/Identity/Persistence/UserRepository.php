@@ -5,6 +5,8 @@ namespace Nurschool\Infrastructure\Identity\Persistence;
 use Nurschool\Domain\Identity\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\DBAL\Exception;
+use Nurschool\Application\Identity\Exception\IdentityPersistenceFailure;
 
 /**
  * @extends ServiceEntityRepository<User>
@@ -13,7 +15,11 @@ class UserRepository extends ServiceEntityRepository implements \Nurschool\Domai
 {
     public function findByEmail(string $email): ?User
     {
-        return $this->findOneBy(['email' => $email]);
+        try {
+            return $this->findOneBy(['email' => $email]);
+        } catch (Exception $exception) {
+            throw new IdentityPersistenceFailure('Identity lookup failed.', 0, $exception);
+        }
     }
 
     public function __construct(ManagerRegistry $registry)

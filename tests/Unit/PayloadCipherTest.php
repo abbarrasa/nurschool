@@ -2,11 +2,17 @@
 
 namespace Nurschool\Tests\Unit;
 
-use Nurschool\Messenger\PayloadCipher;
+use Nurschool\Infrastructure\Shared\Encryption\PayloadCipher;
 use PHPUnit\Framework\TestCase;
 
 final class PayloadCipherTest extends TestCase
 {
+    public function testDecryptsPayloadCreatedBeforeNamespaceMigration(): void
+    {
+        $cipher = new PayloadCipher(base64_encode(str_repeat('k', 32)));
+        self::assertSame('legacy queue fixture', $cipher->decrypt('v1:29Ba+MsmGr56s60bBrg/L6CoMWSWH+0Hui3BUhKBsIgZ6HY17gCCrjMrCqe5EdF9'));
+    }
+
     public function testRoundTripUsesFreshNonceAndSupportsBinaryPayloads(): void
     {
         $cipher = new PayloadCipher(base64_encode(str_repeat('k', 32)));

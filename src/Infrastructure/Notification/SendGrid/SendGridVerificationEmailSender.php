@@ -2,7 +2,7 @@
 
 namespace Nurschool\Infrastructure\Notification\SendGrid;
 
-use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
 use Nurschool\Infrastructure\Notification\SendGrid\Template\SendGridTemplateProvider;
 use Nurschool\Application\Notification\Contract\VerificationEmailSender;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;

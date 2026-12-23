@@ -2,10 +2,9 @@
 
 namespace Nurschool\Tests\Unit;
 
-use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
 use Nurschool\Infrastructure\Notification\SendGrid\SendGridPasswordResetEmailSender;
 use Nurschool\Infrastructure\Notification\SendGrid\Template\SendGridTemplateProvider;
-use Nurschool\Application\Identity\PasswordReset\PasswordResetPolicy;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\MailerInterface;
 
@@ -23,7 +22,7 @@ final class SendGridPasswordResetEmailSenderTest extends TestCase
             self::assertSame('ana@example.com', $email->getTo()[0]->getAddress());
             $email->ensureValidity();
         });
-        (new SendGridPasswordResetEmailSender($mailer, new PasswordResetPolicy($ttl), $templates, 'https://school.example/', 'school@example.com'))->send('ana@example.com', 'secret', $locale);
+        (new SendGridPasswordResetEmailSender($mailer, $templates, 'https://school.example/', 'school@example.com'))->send('ana@example.com', 'secret', $locale, $ttl);
     }
 
     public static function locales(): iterable

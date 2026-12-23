@@ -1,0 +1,124 @@
+deptrac:
+  paths:
+    - ./src
+  exclude_files:
+    - '#.*test.*#'
+    - '#^src/Mail/#'
+  layers:
+    - name: DomainIdentity
+      collectors:
+        - type: classLike
+          value: '^Nurschool\\Domain\\Identity\\'
+    - name: ApplicationIdentity
+      collectors:
+        - type: classLike
+          value: '^Nurschool\\Application\\Identity\\'
+    - name: ApplicationNotification
+      collectors:
+        - type: classLike
+          value: '^Nurschool\\Application\\Notification\\'
+    - name: ApplicationShared
+      collectors:
+        - type: classLike
+          value: '^Nurschool\\Application\\Shared\\'
+    - name: InfrastructureIdentity
+      collectors:
+        - type: classLike
+          value: '^Nurschool\\Infrastructure\\Identity\\'
+    - name: InfrastructureNotification
+      collectors:
+        - type: classLike
+          value: '^Nurschool\\Infrastructure\\Notification\\'
+    - name: InfrastructureShared
+      collectors:
+        - type: classLike
+          value: '^Nurschool\\Infrastructure\\Shared\\'
+    - name: PresentationIdentity
+      collectors:
+        - type: classLike
+          value: '^Nurschool\\Presentation\\Identity\\'
+    - name: PresentationShared
+      collectors:
+        - type: classLike
+          value: '^Nurschool\\Presentation\\Shared\\'
+    - name: CompositionRoot
+      collectors:
+        - type: classLike
+          value: '^Nurschool\\Kernel$'
+    - name: Symfony
+      collectors:
+        - type: classLike
+          value: '^Symfony\\'
+    - name: Doctrine
+      collectors:
+        - type: classLike
+          value: '^Doctrine\\'
+    - name: Psr
+      collectors:
+        - type: classLike
+          value: '^Psr\\'
+    - name: ApiPlatform
+      collectors:
+        - type: classLike
+          value: '^ApiPlatform\\'
+    - name: Twig
+      collectors:
+        - type: classLike
+          value: '^Twig\\'
+    - name: DeprecatedAttribute
+      collectors:
+        - type: classLike
+          value: '^Deprecated$'
+  ruleset:
+    DomainIdentity: []
+    ApplicationIdentity:
+      - DomainIdentity
+      - ApplicationNotification
+      - Psr
+    ApplicationNotification:
+      - Psr
+    ApplicationShared: []
+    InfrastructureIdentity:
+      - DomainIdentity
+      - ApplicationIdentity
+      - Psr
+      - Symfony
+      - Doctrine
+      - DeprecatedAttribute
+    InfrastructureNotification:
+      - ApplicationNotification
+      - InfrastructureShared
+      - Symfony
+      - Psr
+      - DeprecatedAttribute
+    InfrastructureShared:
+      - ApplicationShared
+      - Symfony
+      - Doctrine
+      - Psr
+    PresentationIdentity:
+      - ApplicationIdentity
+      - DomainIdentity
+      - Symfony
+      - Psr
+      - ApiPlatform
+      - Twig
+    PresentationShared:
+      - ApplicationIdentity
+      - ApplicationShared
+      - Symfony
+      - Psr
+      - Twig
+    CompositionRoot:
+      - DomainIdentity
+      - ApplicationIdentity
+      - ApplicationNotification
+      - ApplicationShared
+      - InfrastructureIdentity
+      - InfrastructureNotification
+      - InfrastructureShared
+      - PresentationIdentity
+      - PresentationShared
+      - Symfony
+      - Doctrine
+      - Psr

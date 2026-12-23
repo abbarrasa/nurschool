@@ -2,8 +2,8 @@
 
 namespace Nurschool\Infrastructure\Notification\SendGrid\Transport;
 
-use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
-use Nurschool\Mail\SendGrid\Transport\Exception\PermanentTransportException;
+use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Infrastructure\Notification\SendGrid\Transport\Exception\PermanentTransportException;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\Envelope;

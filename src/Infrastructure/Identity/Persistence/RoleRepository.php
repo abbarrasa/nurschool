@@ -5,6 +5,8 @@ namespace Nurschool\Infrastructure\Identity\Persistence;
 use Nurschool\Domain\Identity\Entity\Role;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\DBAL\Exception;
+use Nurschool\Application\Identity\Exception\IdentityPersistenceFailure;
 
 /**
  * @extends ServiceEntityRepository<Role>
@@ -13,7 +15,11 @@ class RoleRepository extends ServiceEntityRepository implements \Nurschool\Domai
 {
     public function findByName(string $name): ?Role
     {
-        return $this->findOneBy(['name' => $name]);
+        try {
+            return $this->findOneBy(['name' => $name]);
+        } catch (Exception $exception) {
+            throw new IdentityPersistenceFailure('Role lookup failed.', 0, $exception);
+        }
     }
 
     public function __construct(ManagerRegistry $registry)

@@ -2,11 +2,12 @@
 
 namespace Nurschool\Infrastructure\Identity\OAuth;
 
+use Nurschool\Application\Identity\OAuth\OAuthProviderGateway;
 use Nurschool\Infrastructure\Identity\OAuth\Provider\{ProviderInterface, ProviderRequest};
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-final readonly class ProviderClient
+final readonly class ProviderClient implements OAuthProviderGateway
 {
     /** @var array<string, ProviderInterface> */
     private array $providers;

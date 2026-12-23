@@ -310,8 +310,13 @@ It does not use or change the configured application database.
 docker exec nurschool-php php vendor/bin/simple-phpunit tests/Functional/LoginTest.php
 docker exec -e XDEBUG_MODE=coverage nurschool-php php vendor/bin/simple-phpunit --coverage-text --coverage-clover var/coverage.xml
 docker exec nurschool-php php -d xdebug.mode=off vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+docker exec nurschool-php php -d xdebug.mode=off /usr/bin/composer architecture
 node --test tests/frontend/*.test.js
 ```
+
+The architecture command checks the declared Identity and shared layers with
+Deptrac. `deptrac.yaml` treats uncovered dependencies as failures; violations
+identify dependencies that need review before they can be allowed or removed.
 
 The frontend tests use Node's built-in test runner (Node 20+) and fake API responses;
 no npm dependencies or live external service calls are needed.
@@ -513,7 +518,7 @@ To send another email using the configured template provider, inject
 `MailerInterface` and `SendGridTemplateProvider`:
 
 ```php
-use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
 
 $email = (new DynamicTemplateEmail(
     $templates->getTemplateId($locale),
@@ -575,11 +580,14 @@ Targeted queue checks:
 php vendor/bin/simple-phpunit --filter 'DynamicTemplate|SendGrid|RegistrationTest'
 ```
 
-When upgrading from the earlier application-specific queue message, stop new
-registrations and drain both its pending and failed messages using the old code
-before deploying this refactor. Existing serialized `SendDynamicTemplateEmail`
-rows cannot be consumed after its class is removed; the queue schema itself is
-unchanged. Do not delete pending email rows as part of deployment.
+### Notification class migration
+
+The SendGrid message and permanent transport exception implementations now live
+under `Infrastructure/Notification/SendGrid`. The previous `Mail/SendGrid`
+class aliases were removed after confirming the local `sendgrid` and `failed`
+queues are empty. Messages serialized with the former class names are no longer
+supported; clear any such local queue rows before running the new workers. The
+project has not been deployed, so no deployed queue migration is required.
 
 ### Messenger migration regression test
 

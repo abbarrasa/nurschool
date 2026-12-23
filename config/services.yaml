@@ -47,9 +47,9 @@ services:
             - '../src/Application/Identity/Query/GetCurrentUserQuery.php'
             - '../src/Application/Identity/Query/CurrentUserData.php'
             - '../src/Infrastructure/Identity/OAuth/Provider/ProviderRequest.php'
-            - '../src/Mail/SendGrid/Message/'
+            - '../src/Infrastructure/Notification/SendGrid/Message/'
             - '../src/Infrastructure/Notification/SendGrid/Transport/SendGridTransport.php'
-            - '../src/Mail/SendGrid/Transport/Exception/'
+            - '../src/Infrastructure/Notification/SendGrid/Transport/Exception/'
 
     Nurschool\Application\Identity\Contract\PasswordHasher:
         alias: Nurschool\Infrastructure\Identity\Security\SymfonyPasswordHasher
@@ -83,6 +83,15 @@ services:
 
     Nurschool\Application\Identity\Contract\CurrentIdentity:
         alias: Nurschool\Infrastructure\Identity\Security\SymfonyCurrentIdentity
+
+    Nurschool\Application\Identity\OAuth\OAuthAuthorizationFlow:
+        alias: Nurschool\Infrastructure\Identity\OAuth\Flow
+
+    Nurschool\Application\Identity\OAuth\OAuthProviderGateway:
+        alias: Nurschool\Infrastructure\Identity\OAuth\ProviderClient
+
+    Nurschool\Application\Shared\Messaging\EncryptLegacyQueuedMessages:
+        alias: Nurschool\Infrastructure\Shared\Messaging\QueuedPayloadEncryptor
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

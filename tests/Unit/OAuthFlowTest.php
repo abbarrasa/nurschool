@@ -5,17 +5,18 @@ namespace Nurschool\Tests\Unit;
 use Nurschool\Infrastructure\Identity\OAuth\Flow;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Session\{Session, Storage\MockArraySessionStorage};
+use Symfony\Component\HttpFoundation\{Request, RequestStack};
 
 final class OAuthFlowTest extends TestCase
 {
     public function testStateCanOnlyBeConsumedOnce(): void
     {
         $session = new Session(new MockArraySessionStorage());
-        $flow = new Flow();
-        $state = $flow->begin($session, 'google');
-        $flow->consume($session, 'google', $state);
+        $flow = new Flow($this->requestStack($session));
+        $state = $flow->begin('google');
+        $flow->consume('google', $state);
         $this->expectException(\RuntimeException::class);
-        $flow->consume($session, 'google', $state);
+        $flow->consume('google', $state);
     }
 
     /** @dataProvider invalidAttempts */
@@ -24,7 +25,16 @@ final class OAuthFlowTest extends TestCase
         $session = new Session(new MockArraySessionStorage());
         $session->set('oauth_attempt', ['provider' => 'google', 'state' => 'expected', 'expires' => $expires]);
         $this->expectException(\RuntimeException::class);
-        (new Flow())->consume($session, $provider, $state);
+        (new Flow($this->requestStack($session)))->consume($provider, $state);
+    }
+
+    private function requestStack(Session $session): RequestStack
+    {
+        $request = new Request();
+        $request->setSession($session);
+        $stack = new RequestStack();
+        $stack->push($request);
+        return $stack;
     }
 
     public static function invalidAttempts(): iterable

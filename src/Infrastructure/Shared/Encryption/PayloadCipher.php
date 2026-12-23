@@ -1,6 +1,6 @@
 <?php
 
-namespace Nurschool\Messenger;
+namespace Nurschool\Infrastructure\Shared\Encryption;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 

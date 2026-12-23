@@ -3,7 +3,7 @@
 namespace Nurschool\Infrastructure\Identity\Security;
 
 use Nurschool\Application\Identity\OAuth\AccountResolver;
-use Nurschool\Infrastructure\Identity\OAuth\{Flow, ProviderClient};
+use Nurschool\Application\Identity\OAuth\{OAuthAuthorizationFlow, OAuthProviderGateway};
 use Symfony\Component\HttpFoundation\{RedirectResponse, Request, Response};
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -15,8 +15,8 @@ use Symfony\Component\Security\Http\Authenticator\Passport\{Passport, SelfValida
 final class SocialAuthenticator extends AbstractAuthenticator
 {
     public function __construct(
-        private readonly Flow $flow,
-        private readonly ProviderClient $client,
+        private readonly OAuthAuthorizationFlow $flow,
+        private readonly OAuthProviderGateway $client,
         private readonly AccountResolver $accounts,
         private readonly UrlGeneratorInterface $urls
     ){
@@ -32,7 +32,7 @@ final class SocialAuthenticator extends AbstractAuthenticator
         try {
             $provider = (string) $request->attributes->get('provider');
             $query = $request->query->all();
-            $this->flow->consume($request->getSession(), $provider, $query['state'] ?? null);
+            $this->flow->consume($provider, $query['state'] ?? null);
             $code = $query['code'] ?? null;
             if (isset($query['error']) || !is_string($code) || $code === '' || strlen($code) > 4096) {
                 throw new \RuntimeException('OAuth authorization was denied or omitted.');

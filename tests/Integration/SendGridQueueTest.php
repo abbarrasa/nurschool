@@ -3,7 +3,7 @@
 namespace Nurschool\Tests\Integration;
 
 use Doctrine\DBAL\Connection;
-use Nurschool\Mail\SendGrid\Message\DynamicTemplateEmail;
+use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 use Symfony\Component\Mailer\Event\MessageEvent;

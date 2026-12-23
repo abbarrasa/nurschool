@@ -1,6 +1,6 @@
 <?php
 
-namespace Nurschool\EventSubscriber;
+namespace Nurschool\Presentation\Shared\Internationalization;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;

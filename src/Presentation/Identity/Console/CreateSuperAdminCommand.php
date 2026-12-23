@@ -2,8 +2,8 @@
 
 namespace Nurschool\Presentation\Identity\Console;
 
-use Doctrine\DBAL\Exception as DatabaseException;
 use Nurschool\Application\Identity\Exception\DuplicateIdentity;
+use Nurschool\Application\Identity\Exception\IdentityPersistenceFailure;
 use Nurschool\Domain\Identity\Repository\UserRepository;
 use Nurschool\Application\Identity\Administration\CreateSuperAdminHandler;
 use Nurschool\Application\Identity\Administration\CreateSuperAdminCommand as CreateSuperAdmin;
@@ -64,7 +64,7 @@ final class CreateSuperAdminCommand extends Command
             $io->error('The email or role was created concurrently. The user was not created; please try again.');
 
             return Command::FAILURE;
-        } catch (DatabaseException) {
+        } catch (IdentityPersistenceFailure) {
             $io->error('Could not create the user. Check the database connection and migrations.');
 
             return Command::FAILURE;

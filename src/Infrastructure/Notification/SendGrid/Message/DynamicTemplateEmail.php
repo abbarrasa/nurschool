@@ -1,6 +1,6 @@
 <?php
 
-namespace Nurschool\Mail\SendGrid\Message;
+namespace Nurschool\Infrastructure\Notification\SendGrid\Message;
 
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Exception\LogicException;

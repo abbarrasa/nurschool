@@ -1,7 +1,8 @@
 <?php
 
-namespace Nurschool\Messenger;
+namespace Nurschool\Infrastructure\Shared\Messaging;
 
+use Nurschool\Infrastructure\Shared\Encryption\PayloadCipher;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\MessageDecodingFailedException;

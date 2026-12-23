@@ -4,7 +4,7 @@ namespace Nurschool\Presentation\Identity\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
-use Nurschool\Infrastructure\Identity\OAuth\{Flow, ProviderClient};
+use Nurschool\Application\Identity\OAuth\{OAuthAuthorizationFlow, OAuthProviderGateway};
 use Symfony\Component\HttpFoundation\{JsonResponse, RequestStack};
 use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -12,7 +12,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /** @implements ProcessorInterface<mixed, JsonResponse> */
 final readonly class SocialLoginProcessor implements ProcessorInterface
 {
-    public function __construct(private RequestStack $requests, private Flow $flow, private ProviderClient $client, private TranslatorInterface $translator)
+    public function __construct(private RequestStack $requests, private OAuthAuthorizationFlow $flow, private OAuthProviderGateway $client, private TranslatorInterface $translator)
     {
     }
 
@@ -24,7 +24,7 @@ final readonly class SocialLoginProcessor implements ProcessorInterface
         }
         $provider = (string) $request->attributes->get('provider');
         try {
-            $state = $this->flow->begin($request->getSession(), $provider);
+            $state = $this->flow->begin($provider);
             return new JsonResponse(['url' => $this->client->authorizationUrl($provider, $state)], headers: ['Cache-Control' => 'no-store, private']);
         } catch (\RuntimeException) {
             return new JsonResponse(['message' => $this->translator->trans('oauth.error')], 503, ['Cache-Control' => 'no-store, private']);
