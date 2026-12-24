@@ -4,7 +4,7 @@ namespace Nurschool\Tests\Integration;
 
 use Doctrine\DBAL\Connection;
 use Nurschool\Presentation\Shared\Console\EncryptQueuedPayloadsCommand;
-use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
+use Symfony\Component\Mime\Email;
 use Nurschool\Infrastructure\Shared\Encryption\PayloadCipher;
 use Nurschool\Infrastructure\Shared\Messaging\QueuedPayloadEncryptor;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -23,12 +23,12 @@ final class EncryptQueuedPayloadsCommandTest extends KernelTestCase
         $this->connection = self::getContainer()->get(Connection::class);
         self::assertSame('pdo_sqlite', $this->connection->getParams()['driver']);
         $this->connection->executeStatement('DROP TABLE IF EXISTS messenger_messages');
-        self::getContainer()->get('messenger.transport.sendgrid')->setup();
+        self::getContainer()->get('messenger.transport.email')->setup();
     }
 
     private function insertLegacy(string $queue, string $headers = '[]'): void
     {
-        $email = (new DynamicTemplateEmail('d-'.str_repeat('a', 32), ['url' => 'https://school.example/#legacy-token']))
+        $email = (new Email())->text('https://school.example/#legacy-token')
             ->from('school@example.com')->to('ana@example.com');
         $body = (new PhpSerializer())->encode(new Envelope(new SendEmailMessage($email)))['body'];
         $this->connection->insert('messenger_messages', [
@@ -39,7 +39,7 @@ final class EncryptQueuedPayloadsCommandTest extends KernelTestCase
 
     public function testEncryptsLegacyRowsPreservesMetadataAndCanBeRepeated(): void
     {
-        $this->insertLegacy('sendgrid', '{"X-Secret":"header-secret"}');
+        $this->insertLegacy('email', '{"X-Secret":"header-secret"}');
         $this->insertLegacy('failed');
         $this->insertLegacy('unrelated');
         $before = $this->connection->fetchAllAssociative('SELECT * FROM messenger_messages ORDER BY id');
@@ -56,8 +56,8 @@ final class EncryptQueuedPayloadsCommandTest extends KernelTestCase
             }
         }
         self::assertSame($before[2], $after[2]);
-        $message = iterator_to_array(self::getContainer()->get('messenger.transport.sendgrid')->all(), false)[0]->getMessage();
-        self::assertSame('https://school.example/#legacy-token', $message->getMessage()->getTemplateData()['url']);
+        $message = iterator_to_array(self::getContainer()->get('messenger.transport.email')->all(), false)[0]->getMessage();
+        self::assertSame('https://school.example/#legacy-token', $message->getMessage()->getTextBody());
         self::assertSame(0, $tester->execute([]));
         self::assertStringContainsString('Encrypted 0 queued messages.', $tester->getDisplay());
         self::assertSame($after, $this->connection->fetchAllAssociative('SELECT * FROM messenger_messages ORDER BY id'));
@@ -65,7 +65,7 @@ final class EncryptQueuedPayloadsCommandTest extends KernelTestCase
 
     public function testMalformedRowRollsBackPreviouslyEncryptedRows(): void
     {
-        $this->insertLegacy('sendgrid');
+        $this->insertLegacy('email');
         $this->insertLegacy('failed', 'invalid-json');
         $before = $this->connection->fetchAllAssociative('SELECT * FROM messenger_messages ORDER BY id');
         $tester = new CommandTester(self::getContainer()->get(EncryptQueuedPayloadsCommand::class));
@@ -76,7 +76,7 @@ final class EncryptQueuedPayloadsCommandTest extends KernelTestCase
 
     public function testWrongKeyCannotSkipAlreadyEncryptedRows(): void
     {
-        $this->insertLegacy('sendgrid');
+        $this->insertLegacy('email');
         $original = new CommandTester(self::getContainer()->get(EncryptQueuedPayloadsCommand::class));
         self::assertSame(0, $original->execute([]));
         $before = $this->connection->fetchAllAssociative('SELECT * FROM messenger_messages ORDER BY id');

@@ -83,7 +83,7 @@ final class MessengerMigrationTest extends TestCase
         self::assertSame(['queue_name', 'available_at', 'delivered_at', 'id'], $this->connection->fetchFirstColumn("SELECT COLUMN_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'messenger_messages' AND INDEX_NAME = 'IDX_75EA56E0FB7336F0E3BD61CE16BA31DBBF396750' ORDER BY SEQ_IN_INDEX"));
 
         $transport = new DoctrineTransport(new QueueConnection([
-            'queue_name' => 'sendgrid', 'auto_setup' => false,
+            'queue_name' => 'email', 'auto_setup' => false,
         ], $this->connection), new PhpSerializer());
         $this->connection->beginTransaction();
         $transport->send(new Envelope(new \stdClass()));

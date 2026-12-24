@@ -19,7 +19,7 @@ final readonly class QueuedPayloadEncryptor implements EncryptLegacyQueuedMessag
         $this->connection->transactional(function () use (&$encrypted): void {
             $lastId = 0;
             do {
-                $rows = $this->connection->fetchAllAssociative("SELECT id, body, headers FROM messenger_messages WHERE queue_name IN ('sendgrid', 'failed') AND id > ? ORDER BY id LIMIT 100", [$lastId]);
+                $rows = $this->connection->fetchAllAssociative("SELECT id, body, headers FROM messenger_messages WHERE queue_name IN ('email', 'failed') AND id > ? ORDER BY id LIMIT 100", [$lastId]);
                 foreach ($rows as $row) {
                     $lastId = (int) $row['id'];
                     if (str_starts_with($row['body'], 'v1:')) {

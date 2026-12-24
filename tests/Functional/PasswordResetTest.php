@@ -5,7 +5,7 @@ namespace Nurschool\Tests\Functional;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Nurschool\Domain\Identity\Entity\{Role, User};
-use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
+use Symfony\Component\Mime\Email;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -30,7 +30,7 @@ final class PasswordResetTest extends WebTestCase
         $em->persist($role);
         $em->persist($user);
         $em->flush();
-        self::getContainer()->get('messenger.transport.sendgrid')->setup();
+        self::getContainer()->get('messenger.transport.email')->setup();
         $em->getConnection()->executeStatement('DELETE FROM messenger_messages');
     }
 
@@ -38,15 +38,14 @@ final class PasswordResetTest extends WebTestCase
     {
         $this->browser->jsonRequest('POST', '/api/password-reset-requests?_locale='.$locale, ['email' => ' ANA@example.com ']);
         self::assertResponseStatusCodeSame(202);
-        $messages = iterator_to_array(self::getContainer()->get('messenger.transport.sendgrid')->all(), false);
+        $messages = iterator_to_array(self::getContainer()->get('messenger.transport.email')->all(), false);
         $email = end($messages)->getMessage()->getMessage();
-        self::assertInstanceOf(DynamicTemplateEmail::class, $email);
-        self::assertSame('d-'.str_repeat('c', 32), $email->getTemplateId());
-        self::assertSame($ttl, $email->getTemplateData()['ttl']);
-        self::assertSame($locale, $email->getTemplateData()['locale']);
+        self::assertInstanceOf(Email::class, $email);
         self::assertSame('ana@example.com', $email->getTo()[0]->getAddress());
-        self::assertStringContainsString('/reset-password?_locale='.$locale.'#', $email->getTemplateData()['url']);
-        self::assertSame(1, preg_match('/#([a-f0-9]{64})$/', $email->getTemplateData()['url'], $matches));
+        self::assertStringContainsString((string) $ttl, $email->getTextBody());
+        self::assertStringContainsString('lang="'.$locale.'"', $email->getHtmlBody());
+        self::assertStringContainsString('/reset-password?_locale='.$locale.'#', $email->getTextBody());
+        self::assertSame(1, preg_match('/#([a-f0-9]{64})/', $email->getTextBody(), $matches));
         $token = $matches[1];
         $rows = self::getContainer()->get(EntityManagerInterface::class)->getConnection()->fetchAllAssociative('SELECT body, headers FROM messenger_messages');
         foreach ($rows as $row) {
@@ -100,7 +99,7 @@ final class PasswordResetTest extends WebTestCase
         $this->browser->jsonRequest('POST', '/api/password-reset-requests?_locale=es', ['email' => 'unknown@example.com']);
         self::assertResponseStatusCodeSame(202);
         $unknown = $this->browser->getResponse()->getContent();
-        self::assertSame(0, self::getContainer()->get('messenger.transport.sendgrid')->getMessageCount());
+        self::assertSame(0, self::getContainer()->get('messenger.transport.email')->getMessageCount());
         $this->requestToken();
         self::assertSame($unknown, $this->browser->getResponse()->getContent());
     }
@@ -155,12 +154,9 @@ final class PasswordResetTest extends WebTestCase
         $connection = self::getContainer()->get(EntityManagerInterface::class)->getConnection();
         $before = $connection->fetchAssociative('SELECT password_reset_hash, password_reset_expires_at, password FROM user');
         $previousKey = $_SERVER['QUEUE_ENCRYPTION_KEY'];
-        $previousTemplate = $_SERVER['SENDGRID_PASSWORD_RESET_TEMPLATE_EN'];
         try {
             if ($failure === 'queue') {
                 $connection->executeStatement('DROP TABLE messenger_messages');
-            } elseif ($failure === 'template') {
-                $_SERVER['SENDGRID_PASSWORD_RESET_TEMPLATE_EN'] = $_ENV['SENDGRID_PASSWORD_RESET_TEMPLATE_EN'] = 'invalid-template';
             } else {
                 $_SERVER['QUEUE_ENCRYPTION_KEY'] = $_ENV['QUEUE_ENCRYPTION_KEY'] = 'invalid-key';
             }
@@ -182,14 +178,12 @@ final class PasswordResetTest extends WebTestCase
             self::assertResponseStatusCodeSame(429);
         } finally {
             $_SERVER['QUEUE_ENCRYPTION_KEY'] = $_ENV['QUEUE_ENCRYPTION_KEY'] = $previousKey;
-            $_SERVER['SENDGRID_PASSWORD_RESET_TEMPLATE_EN'] = $_ENV['SENDGRID_PASSWORD_RESET_TEMPLATE_EN'] = $previousTemplate;
         }
     }
 
     public static function deliveryFailures(): iterable
     {
         yield 'queue insertion' => ['queue'];
-        yield 'template validation' => ['template'];
         yield 'payload encryption' => ['encryption'];
     }
 
@@ -229,7 +223,7 @@ final class PasswordResetTest extends WebTestCase
             self::assertResponseStatusCodeSame(429);
             self::assertStringContainsString('request limit', $this->browser->getResponse()->getContent());
             self::assertGreaterThan(0, (int) $this->browser->getResponse()->headers->get('Retry-After'));
-            self::assertSame(3, self::getContainer()->get('messenger.transport.sendgrid')->getMessageCount());
+            self::assertSame(3, self::getContainer()->get('messenger.transport.email')->getMessageCount());
             self::assertSame($hash, self::getContainer()->get(EntityManagerInterface::class)->getConnection()->fetchOne('SELECT password_reset_hash FROM user'));
         }
     }

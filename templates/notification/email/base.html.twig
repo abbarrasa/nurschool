@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ subject }}</title>
+</head>
+<body style="margin:0;background:#eef5f4;color:#173330;font:16px/1.6 Arial,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+    <tr>
+        <td align="center" style="padding:32px 16px">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#fff;border-radius:16px;border-top:6px solid #08786d;text-align:left">
+                <tr>
+                    <td style="padding:32px">
+                        <p style="margin:0;color:#08786d;font-weight:bold">Nurschool</p>
+                        <h1 style="font-size:28px;line-height:1.2">{{ subject }}</h1>
+                        <p>{{ intro }}</p>
+                        <p style="margin:28px 0">
+                            <a href="{{ url }}" style="display:inline-block;background:#08786d;color:#fff;padding:12px 22px;border-radius:8px;font-weight:bold;text-decoration:none">{% block action %}{% endblock %}</a>
+                        </p>
+                        <p>{{ expiry }}</p>
+                        <p style="font-size:14px;overflow-wrap:anywhere;word-break:break-all"><a href="{{ url }}" style="color:#07675f">{{ url }}</a></p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

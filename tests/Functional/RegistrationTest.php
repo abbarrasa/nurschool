@@ -25,7 +25,7 @@ final class RegistrationTest extends WebTestCase
             $em->persist((new Role())->setName($name)->setTranslationId('app.roles.user'));
         }
         $em->flush();
-        self::getContainer()->get('messenger.transport.sendgrid')->setup();
+        self::getContainer()->get('messenger.transport.email')->setup();
         $em->getConnection()->executeStatement('DELETE FROM messenger_messages');
     }
 
@@ -37,15 +37,14 @@ final class RegistrationTest extends WebTestCase
         ]);
         self::assertResponseStatusCodeSame(201);
         self::assertQueuedEmailCount(1);
-        $transport = self::getContainer()->get('messenger.transport.sendgrid');
+        $transport = self::getContainer()->get('messenger.transport.email');
         self::assertSame(1, $transport->getMessageCount());
         $queued = iterator_to_array($transport->all(), false)[0]->getMessage();
         self::assertInstanceOf(\Symfony\Component\Mailer\Messenger\SendEmailMessage::class, $queued);
         $email = $queued->getMessage();
-        self::assertInstanceOf(\Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail::class, $email);
+        self::assertInstanceOf(\Symfony\Component\Mime\Email::class, $email);
         self::assertSame('new@example.com', $email->getTo()[0]->getAddress());
-        self::assertSame('d-'.str_repeat('a', 32), $email->getTemplateId());
-        self::assertSame(1, preg_match('/#([a-f0-9]{64})/', $email->getTemplateData()['url'], $matches));
+        self::assertSame(1, preg_match('/#([a-f0-9]{64})/', $email->getTextBody(), $matches));
         $token = $matches[1];
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $user = $em->getRepository(User::class)->findOneBy(['email' => 'new@example.com']);
@@ -83,7 +82,7 @@ final class RegistrationTest extends WebTestCase
         self::assertResponseStatusCodeSame(201);
         $this->browser->jsonRequest('POST', '/api/registrations', $payload);
         self::assertResponseStatusCodeSame(409);
-        self::assertSame(1, self::getContainer()->get('messenger.transport.sendgrid')->getMessageCount());
+        self::assertSame(1, self::getContainer()->get('messenger.transport.email')->getMessageCount());
         $this->browser->request('POST', '/api/registrations', $payload);
         self::assertResponseStatusCodeSame(415);
         $this->browser->request('POST', '/api/registrations', server: ['CONTENT_TYPE' => 'application/json'], content: '{');
@@ -119,9 +118,10 @@ final class RegistrationTest extends WebTestCase
             'email' => 'english@example.com', 'password' => 'secure-password',
         ]);
         self::assertResponseStatusCodeSame(201);
-        $message = iterator_to_array(self::getContainer()->get('messenger.transport.sendgrid')->all(), false)[0]->getMessage()->getMessage();
-        self::assertSame('d-'.str_repeat('b', 32), $message->getTemplateId());
-        self::assertStringContainsString('?_locale=en#', $message->getTemplateData()['url']);
+        $message = iterator_to_array(self::getContainer()->get('messenger.transport.email')->all(), false)[0]->getMessage()->getMessage();
+        self::assertStringContainsString('?_locale=en#', $message->getTextBody());
+        self::assertSame('Verify your Nurschool account', $message->getSubject());
+        self::assertStringContainsString('Verify my account', $message->getHtmlBody());
     }
 
     public function testFormAndVerificationPage(): void
