@@ -8,7 +8,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-#[AsCommand(name: 'app:queue:encrypt-existing', description: 'Encrypt legacy SendGrid and failed queue payloads before starting the upgraded workers.')]
+#[AsCommand(name: 'app:queue:encrypt-existing', description: 'Encrypt legacy email and failed queue payloads before starting the upgraded workers.')]
 final class EncryptQueuedPayloadsCommand extends Command
 {
     public function __construct(private readonly EncryptLegacyQueuedMessages $encryptor)

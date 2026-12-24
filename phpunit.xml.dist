@@ -6,7 +6,6 @@
         <server name="APP_DEBUG" value="1" force="true"/>
 
         <!-- ###+ symfony/mailer ### -->
-        <env name="MAILER_DSN" value="sendgrid+dynamic://test-key@default"/>
         <!-- ###- symfony/mailer ### -->
 
         <!-- ###+ symfony/lock ### -->
@@ -14,6 +13,7 @@
         <!-- postgresql+advisory://db_user:db_password@localhost/db_name -->
         <env name="LOCK_DSN" value="flock"/>
         <!-- ###- symfony/lock ### -->
+        <env name="RESEND_API_KEY" value="test-key" force="true"/>
     </php>
 
     <testsuites>

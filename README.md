@@ -428,26 +428,13 @@ No other role or verification state can be supplied by the caller.
 
 The API returns 201 after the account and its verification email are committed
 atomically to the same Doctrine connection. Invalid data returns 422 and an
-existing email returns 409. An enqueue failure rolls back the account. SendGrid
+existing email returns 409. An enqueue failure rolls back the account. Resend
 is contacted only by a Messenger worker; later delivery failures do not delete
 the account. This implementation does not provide resend or expired-account
 recovery.
 
-Configure `MAILER_FROM`, `REGISTRATION_BASE_URL` (the trusted public HTTPS origin),
-`REGISTRATION_TTL` (seconds; default 604800 = seven days), `MAILER_DSN`,
-`SENDGRID_VERIFICATION_TEMPLATE_ES`, and `SENDGRID_VERIFICATION_TEMPLATE_EN`.
-Use a verified sender, an API key with Mail Send permission, and active dynamic
-templates with IDs of the form `d-` followed by 32 hexadecimal characters.
-Each template defines its translated subject and body and receives `{{url}}`
-and `{{ttl}}` (seconds). The `verification` family locale mapping lives in `config/services.yaml`;
-keep it aligned with `framework.enabled_locales` when adding languages. Missing
-or invalid template IDs fail before enqueueing rather than silently discarding
-mail. Keep credentials in environment secrets or uncommitted `.env.local`.
-
-Set `MAILER_DSN=sendgrid+dynamic://YOUR_URL_ENCODED_API_KEY@default` to use the
-custom Mailer transport. The default `null://null` deliberately discards emails;
-it is only suitable for local development. Tests use the real custom transport
-with a dedicated mock HTTP client and a disposable SQLite Doctrine queue.
+Configure `REGISTRATION_BASE_URL` with the public HTTPS origin and
+`REGISTRATION_TTL` with the link lifetime in seconds (604800 by default).
 
 Apply `php bin/console doctrine:migrations:migrate` before using the feature.
 Existing accounts are explicitly grandfathered as verified; trusted accounts
@@ -464,7 +451,7 @@ through ordinary mail scanner GET requests. The user record stores only SHA-256
 hashes and atomically consumes unexpired tokens; invalid, expired, and reused
 tokens return 422. Successful verification returns 200 and does not log in the
 user automatically. Browser messages use the translation catalogs; email
-translations are maintained in the configured SendGrid templates.
+translations are maintained in the email translation catalogs.
 
 `VerificationEmailSender` is the enqueue boundary. To replace this integration,
 implement that interface and change its service alias in `config/services.yaml`.
@@ -483,111 +470,25 @@ php bin/console lint:twig templates
 node --test tests/frontend/*.test.js
 ```
 
-## SendGrid dynamic template queue
+## Transactional email with Resend
 
-`Mail/SendGrid/Message/DynamicTemplateEmail` extends Symfony's `Email` and stores
-its template ID and JSON variables in internal MIME headers, which Symfony
-serializes without overriding internal methods. Its empty MIME body allows
-validation and profiler rendering; no `content` or `subject` is sent to SendGrid.
-Local subjects, text, HTML, and attachments are explicitly rejected to avoid
-silently discarding content. The transport supports To, Cc, Bcc and one Reply-To;
-exactly one From address is required. The delivery envelope controls recipients,
-including development overrides. Cc/Bcc-only envelopes use one personalization
-per recipient so no hidden recipient is disclosed to another. Duplicate
-addresses are sent once, with To taking precedence over Cc and Bcc. The visible
-From and its display name come from the email, independently of the envelope
-sender. Custom SMTP bounce addresses are not sent to the API; SendGrid manages
-bounce handling through its authenticated domain configuration.
-These internal template headers are converted to API fields, not forwarded as
-email headers. Additional custom headers are not part of this transport's API.
+Set `RESEND_API_KEY` in the environment or an uncommitted `.env.local` and
+`MAILER_FROM` to an address on a domain verified in Resend. The application
+renders the Twig HTML and translated plain text before enqueueing. The worker
+calls the Resend API and uses a stable message identifier for retry deduplication
+within Resend's 24-hour idempotency window.
 
-`Mail/SendGrid/Transport/SendGridTransport` extends `AbstractTransport`, preserving
-`MessageEvent`, `SentMessageEvent`, `FailedMessageEvent`, and the provider message
-ID. Its factory registers `sendgrid+dynamic://KEY@default`. API credentials are
-resolved from the DSN by the worker and are not stored in queued messages.
-The official `symfony/sendgrid-mailer` bridge is no longer required. Mailer,
-HttpClient, Messenger and Doctrine Messenger remain required dependencies.
-
-`SendGridVerificationEmailSender` uses `SendGridTemplateProvider` to select the
-locale-specific template and calls `MailerInterface`. Messenger routes Symfony's
-`SendEmailMessage` to Doctrine. There is no application-specific queue message or
-handler. All messages submitted to the configured Mailer follow this routing;
-this transport only accepts `DynamicTemplateEmail` instances.
-
-To send another email using the configured template provider, inject
-`MailerInterface` and `SendGridTemplateProvider`:
-
-```php
-use Nurschool\Infrastructure\Notification\SendGrid\Message\DynamicTemplateEmail;
-
-$email = (new DynamicTemplateEmail(
-    $templates->getTemplateId($locale),
-    ['url' => $verificationUrl, 'ttl' => $ttl],
-))->from($sender)->to($recipient);
-
-$mailer->send($email);
-```
-
-The template defines the translated subject and complete content. The caller
-supplies no local HTML, text or subject. If adding other template families,
-extend the provider's configuration rather than embedding template IDs in mail
-senders.
-
-Install dependencies and apply migrations before accepting registrations. The
-queue uses `doctrine://default` with `auto_setup: false` so DDL cannot implicitly
-commit a registration transaction. Migration `Version20260923123000` creates
-`messenger_messages`, shared by the `sendgrid` and `failed` queues.
+Configure the worker to consume the encrypted `email` queue.
 
 ```sh
-composer install
-php bin/console doctrine:migrations:migrate
-php bin/console messenger:consume sendgrid --time-limit=3600 --memory-limit=128M
+php bin/console messenger:consume email --time-limit=3600 --memory-limit=128M
 ```
 
-In this Docker environment, prefix console commands with
-`docker exec nurschool-php`. Run the worker under Supervisor, systemd, or another
-process manager in production, configured to restart it when it exits. Run
-`php bin/console messenger:stop-workers` after deployment so workers reload code
-and configuration. No worker is started automatically by this repository.
-
-Network failures, HTTP 408/429, and HTTP 5xx receive at most three retries with
-exponential delays starting at one second. Other rejected responses (including
-400/401/403) move directly to `failed`. A missing API key in the DSN prevents
-transport initialization. Only HTTP 202 counts as acceptance; it does not
-guarantee inbox delivery. Failures are Mailer `TransportException` instances;
-permanent failures also
-implement Messenger's `UnrecoverableExceptionInterface`. Temporary failures do
-not implement `RecoverableExceptionInterface`, so the configured retry limit
-continues to apply. Exceptions omit HTTP body and credentials. Inspect and retry
-failed messages after fixing the cause:
-
-```sh
-php bin/console messenger:failed:show --transport=failed
-php bin/console messenger:failed:retry --transport=failed
-```
-
-Doctrine/Messenger provides at-least-once delivery. A worker crash after SendGrid
-accepts a message but before acknowledgement can cause a duplicate email. Queue
-rows include the recipient and template variables, including the verification
-link token; restrict database and failure-queue access and remove obsolete failed
-messages according to your retention policy. Successful messages are removed on
-acknowledgement. The token expiration starts at registration, not worker delivery;
-retrying a message after expiration does not renew its link.
-
-Targeted queue checks:
-
-```sh
-php vendor/bin/simple-phpunit --filter 'DynamicTemplate|SendGrid|RegistrationTest'
-```
-
-### Notification class migration
-
-The SendGrid message and permanent transport exception implementations now live
-under `Infrastructure/Notification/SendGrid`. The previous `Mail/SendGrid`
-class aliases were removed after confirming the local `sendgrid` and `failed`
-queues are empty. Messages serialized with the former class names are no longer
-supported; clear any such local queue rows before running the new workers. The
-project has not been deployed, so no deployed queue migration is required.
+At cutover, stop the old workers and start workers with the new configuration.
+The migration assumes that no legacy provider messages need to be retained.
+Transient send failures receive up to three retries. Permanent failures go
+directly to the encrypted `failed` queue. Provider acceptance does not guarantee
+delivery to the inbox.
 
 ### Messenger migration regression test
 
@@ -738,7 +639,7 @@ required extensions, and navigation between PHP classes, routes and templates.
 
 The login page links to `/forgot-password`. `POST /api/password-reset-requests`
 accepts a JSON `email` and returns the same HTTP 202 message for existing and
-unknown accounts. Existing accounts receive a queued SendGrid email linking to
+unknown accounts. Existing accounts receive a queued Resend email linking to
 `/reset-password?_locale=es#<token>`. The token is removed from the address bar and
 submitted with the new password to `POST /api/password-resets`.
 
@@ -748,12 +649,7 @@ invalidates the previous link. Passwords follow the existing 12-character minimu
 and 72-byte maximum. Resetting a password does not verify an unverified account.
 
 Before deployment, apply `Version20260930120000` and configure
-`PASSWORD_RESET_BASE_URL` to the public HTTPS origin. Both
-`SENDGRID_PASSWORD_RESET_TEMPLATE_ES` and `SENDGRID_PASSWORD_RESET_TEMPLATE_EN`
-default to `d-94364cdab2c64321b691171c8d4bf420`. The template receives `url`, `ttl`
-(in seconds), and `locale`; its subject and body remain managed in SendGrid.
-Verify that the published template uses these variable names. The existing
-SendGrid transport, verified sender, and Messenger consumer must be configured.
+`PASSWORD_RESET_BASE_URL` with the public HTTPS origin.
 Queued delivery delays do not extend the token lifetime. `PASSWORD_RESET_TTL`
 must be a positive integer; the same configured lifetime is sent to the template.
 Changing it affects new links; existing tokens retain their stored expiry.
@@ -784,7 +680,7 @@ host. Multiple application hosts must use a shared cache pool and lock store.
 Clearing this cache pool resets its counters. The request limit and token lifetime
 are independent settings.
 
-Tests replace template identifiers and never contact SendGrid. Set
+Tests simulate the Resend API. Set
 `PASSWORD_RESET_MIGRATION_TEST_HOST` to a disposable MariaDB 11.4 database with
 `migration_test` credentials and the database name `nurschool_migration_test` to
 run the real migration/reversal test. Boundary and concurrent-consumption tests
@@ -811,13 +707,13 @@ before PHP. Clearing the dedicated cache pool resets submission counters.
 
 ## Encrypted email queues
 
-Both Doctrine transports (`sendgrid` and `failed`) use
+Both Doctrine transports (`email` and `failed`) use
 `EncryptedQueueSerializer`. `PayloadCipher` applies authenticated AES-256-GCM
 with a fresh 12-byte nonce and a 16-byte authentication tag to the serialized
 message and headers. Only versioned ciphertext and empty headers are stored in
 `messenger_messages`; recipients, URL tokens, and retry/failure metadata are
 inside the encrypted payload. The worker authenticates and decrypts bytes before
-PHP deserialization, then sends the original template data to SendGrid. It
+PHP deserialization, then sends the rendered email to Resend. It
 rejects tampered, wrong-key, unsupported-version, and plaintext payloads.
 Password-reset links and hash-based token validation remain unchanged.
 
@@ -835,7 +731,7 @@ test-only key. OpenSSL is required and declared in Composer.
 
 Before starting upgraded workers, stop producers and consumers and run
 `php bin/console app:queue:encrypt-existing`. The command encrypts existing
-`sendgrid` and `failed` rows without deserializing objects, preserves message IDs,
+`email` and `failed` rows without deserializing objects, preserves message IDs,
 queue names and timestamps, runs atomically, and can be rerun safely. Back up the
 key separately, then restart producers and workers. Do not replace the key while
 messages encrypted with it remain in either queue; this version has one active

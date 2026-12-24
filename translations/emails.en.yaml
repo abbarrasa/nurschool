@@ -1,0 +1,9 @@
+verification:
+    subject: Verify your Nurschool account
+    intro: Confirm your email address to activate your account.
+    action: Verify my account
+password_reset:
+    subject: Reset your Nurschool password
+    intro: Use the link below to choose a new password. If you did not request a reset, you can ignore this email.
+    action: Reset my password
+expiry: 'Link lifetime in seconds: %ttl%.'

@@ -32,7 +32,7 @@ Nurschool proporciona asistencia a los servicios de enfermería escolar y facili
 
 Entidades actuales: `User`, `Role`, `SocialIdentity`. Incluye la consulta del usuario autenticado. Analizar la distribución de responsabilidades entre dominio, casos de uso y Symfony Security.
 
-**Notification** — Envío de comunicaciones y notificaciones. Comprende correos de verificación y recuperación, selección de plantillas por idioma e integración con SendGrid. Validar su delimitación como módulo de soporte reutilizable, considerando futuras preferencias, destinatarios, canales, recordatorios y avisos. Ubicar transporte, encolado, cifrado y reintentos según sus responsabilidades técnicas.
+**Notification** — Envío de comunicaciones y notificaciones. Comprende correos de verificación y recuperación, selección de plantillas por idioma e integración con Resend. Validar su delimitación como módulo de soporte reutilizable, considerando futuras preferencias, destinatarios, canales, recordatorios y avisos. Ubicar transporte, encolado, cifrado y reintentos según sus responsabilidades técnicas.
 
 ### 3.2. Módulos previstos
 
@@ -91,7 +91,7 @@ src/
 │   │   ├── Security/
 │   │   └── OAuth/
 │   ├── Notification/
-│   │   └── SendGrid/
+│   │   └── Resend/
 │   └── Shared/
 │       ├── Messaging/
 │       └── Encryption/

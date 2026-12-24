@@ -1,6 +1,6 @@
 <?php
 
-namespace Nurschool\Infrastructure\Notification\SendGrid\Transport\Exception;
+namespace Nurschool\Infrastructure\Notification\Resend\Transport\Exception;
 
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Messenger\Exception\UnrecoverableExceptionInterface;

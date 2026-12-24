@@ -2,12 +2,12 @@ framework:
     messenger:
         failure_transport: failed
         transports:
-            sendgrid:
+            email:
                 # The registration transaction and queue must use the same connection.
                 dsn: 'doctrine://default'
                 serializer: Nurschool\Infrastructure\Shared\Messaging\EncryptedQueueSerializer
                 options:
-                    queue_name: sendgrid
+                    queue_name: email
                     auto_setup: false
                 retry_strategy:
                     max_retries: 3
@@ -21,4 +21,4 @@ framework:
                     queue_name: failed
                     auto_setup: false
         routing:
-            Symfony\Component\Mailer\Messenger\SendEmailMessage: sendgrid
+            Symfony\Component\Mailer\Messenger\SendEmailMessage: email

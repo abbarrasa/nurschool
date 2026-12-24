@@ -89,6 +89,7 @@ deptrac:
       - ApplicationNotification
       - InfrastructureShared
       - Symfony
+      - Twig
       - Psr
       - DeprecatedAttribute
     InfrastructureShared:

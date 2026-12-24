@@ -1,0 +1,9 @@
+verification:
+    subject: Verifica tu cuenta de Nurschool
+    intro: Confirma tu dirección de correo electrónico para activar tu cuenta.
+    action: Verificar mi cuenta
+password_reset:
+    subject: Restablece tu contraseña de Nurschool
+    intro: Usa el enlace para elegir una contraseña nueva. Si no solicitaste el cambio, puedes ignorar este correo.
+    action: Restablecer mi contraseña
+expiry: 'El enlace caduca en %ttl% segundos.'
