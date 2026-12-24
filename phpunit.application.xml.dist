@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<phpunit bootstrap="vendor/autoload.php" colors="true" cacheResultFile="var/phpunit.application.result.cache">
+    <testsuites>
+        <testsuite name="Nurschool Application">
+            <file>tests/Unit/RequestPasswordResetHandlerTest.php</file>
+            <file>tests/Unit/PasswordResetPolicyTest.php</file>
+            <file>tests/Unit/SuperAdminCredentialsValidatorTest.php</file>
+        </testsuite>
+    </testsuites>
+</phpunit>
