@@ -6,20 +6,21 @@ use Nurschool\Application\Identity\Contract\IdentityPersistence;
 use Nurschool\Domain\Identity\Entity\User;
 use Nurschool\Application\Notification\Contract\PasswordResetEmailSender;
 use Nurschool\Application\Identity\PasswordReset\{PasswordResetPolicy, RequestPasswordResetHandler, RequestPasswordResetCommand};
-use Symfony\Component\RateLimiter\RateLimiterFactory;
-use Nurschool\Infrastructure\Identity\RateLimit\SymfonyPasswordResetRequestLimiter;
-use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Nurschool\Domain\Identity\Repository\UserRepository;
 use Nurschool\Application\Identity\Validation\SuperAdminCredentialsValidator;
+use Nurschool\Application\Identity\Contract\PasswordResetRequestLimiter;
+use Nurschool\Application\Identity\Exception\PasswordResetRequestLimitExceeded;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Clock\MockClock;
+use Psr\Clock\ClockInterface;
+use Psr\Log\NullLogger;
 
 final class RequestPasswordResetHandlerTest extends TestCase
 {
     /** @dataProvider lifetimes */
     public function testRequestStoresOnlyHashAndUsesConfiguredLifetime(int $ttl): void
     {
-        $clock = new MockClock('2026-09-30 12:00:00 UTC');
+        $clock = $this->createStub(ClockInterface::class);
+        $clock->method('now')->willReturn(new \DateTimeImmutable('2026-09-30 12:00:00 UTC'));
         $user = (new User())->setEmail('ana@example.com');
         $users = $this->createMock(UserRepository::class);
         $users->expects(self::once())->method('findByEmail')->with('ana@example.com')->willReturn($user);
@@ -35,7 +36,9 @@ final class RequestPasswordResetHandlerTest extends TestCase
             self::assertEquals($clock->now()->modify('+'.$ttl.' seconds'), $expiry->getValue($user));
             return true;
         }), 'en', $ttl);
-        $service = new RequestPasswordResetHandler($clock, new PasswordResetPolicy($ttl), new SymfonyPasswordResetRequestLimiter(new RateLimiterFactory(['id' => 'reset', 'policy' => 'fixed_window', 'limit' => 3, 'interval' => '1 hour'], new InMemoryStorage())), $em, $users, new SuperAdminCredentialsValidator(), $sender, new \Psr\Log\NullLogger());
+        $limiter = $this->createMock(PasswordResetRequestLimiter::class);
+        $limiter->expects(self::once())->method('consume')->with('ana@example.com')->willReturn(0);
+        $service = new RequestPasswordResetHandler($clock, new PasswordResetPolicy($ttl), $limiter, $em, $users, new SuperAdminCredentialsValidator(), $sender, new NullLogger());
         $service->handle(new RequestPasswordResetCommand(' ANA@example.com ', 'en'));
     }
     public static function lifetimes(): iterable
@@ -71,34 +74,41 @@ final class RequestPasswordResetHandlerTest extends TestCase
                 return true;
             }),
         );
-        $service = new RequestPasswordResetHandler(new MockClock(), new PasswordResetPolicy(3600), new SymfonyPasswordResetRequestLimiter(new RateLimiterFactory(['id' => 'reset', 'policy' => 'fixed_window', 'limit' => 3, 'interval' => '1 hour'], new InMemoryStorage())), $em, $users, new SuperAdminCredentialsValidator(), $sender, $logger);
+        $clock = $this->createStub(ClockInterface::class);
+        $clock->method('now')->willReturn(new \DateTimeImmutable('2026-09-30 12:00:00 UTC'));
+        $limiter = $this->createStub(PasswordResetRequestLimiter::class);
+        $limiter->method('consume')->willReturn(0);
+        $service = new RequestPasswordResetHandler($clock, new PasswordResetPolicy(3600), $limiter, $em, $users, new SuperAdminCredentialsValidator(), $sender, $logger);
         $service->handle(new RequestPasswordResetCommand('ana@example.com', 'en'));
     }
 
-    public function testCustomLimitAppliesToUnknownEmailsAndResetsAfterWindow(): void
+    public function testRejectedRequestStopsBeforeLookupOrDelivery(): void
     {
-        $clock = new MockClock('2026-09-30 12:00:00 UTC');
+        $limiter = $this->createMock(PasswordResetRequestLimiter::class);
+        $limiter->expects(self::once())->method('consume')->with('unknown@example.com')->willReturn(120);
         $users = $this->createMock(UserRepository::class);
-        $users->expects(self::exactly(3))->method('findByEmail')->willReturn(null);
-        $em = $this->createMock(IdentityPersistence::class);
-        $em->expects(self::never())->method('transaction');
+        $users->expects(self::never())->method('findByEmail');
+        $persistence = $this->createMock(IdentityPersistence::class);
+        $persistence->expects(self::never())->method('transaction');
         $sender = $this->createMock(PasswordResetEmailSender::class);
         $sender->expects(self::never())->method('send');
-        $storage = new InMemoryStorage();
-        $limiter = new RateLimiterFactory(['id' => 'reset', 'policy' => 'fixed_window', 'limit' => 2, 'interval' => '1 hour'], $storage);
-        $service = new RequestPasswordResetHandler($clock, new PasswordResetPolicy(900), new SymfonyPasswordResetRequestLimiter($limiter), $em, $users, new SuperAdminCredentialsValidator(), $sender, new \Psr\Log\NullLogger());
-        $service->handle(new RequestPasswordResetCommand('unknown@example.com', 'en'));
-        $service->handle(new RequestPasswordResetCommand(' UNKNOWN@example.com ', 'en'));
+
+        $handler = new RequestPasswordResetHandler(
+            $this->createStub(ClockInterface::class),
+            new PasswordResetPolicy(900),
+            $limiter,
+            $persistence,
+            $users,
+            new SuperAdminCredentialsValidator(),
+            $sender,
+            new NullLogger(),
+        );
+
         try {
-            $service->handle(new RequestPasswordResetCommand('unknown@example.com', 'en'));
-            self::fail('The third request must exceed the custom limit of two.');
-        } catch (\Nurschool\Application\Identity\Exception\PasswordResetRequestLimitExceeded $exception) {
-            self::assertGreaterThan(0, $exception->retryAfter);
+            $handler->handle(new RequestPasswordResetCommand(' UNKNOWN@example.com ', 'en'));
+            self::fail('The request must be rejected when the limiter returns a retry delay.');
+        } catch (PasswordResetRequestLimitExceeded $exception) {
+            self::assertSame(120, $exception->retryAfter);
         }
-        // Simulate a completed window without sleeping or replacing the limiter.
-        $window = new \Symfony\Component\RateLimiter\Policy\Window('reset-'.hash('sha256', 'unknown@example.com'), 3600, 2, microtime(true) - 3601);
-        $window->add(2, microtime(true) - 3601);
-        $storage->save($window);
-        $service->handle(new RequestPasswordResetCommand('unknown@example.com', 'en'));
     }
 }

@@ -121,3 +121,9 @@ Every feature must implement automated coverage for the changed behavior:
 - The worker sends encrypted `email` queue messages through Resend via Symfony HttpClient. Bounded retries use the original message ID as the idempotency key. Resend's deduplication window is 24 hours. An accepted API request can still fail downstream.
 - Configure `RESEND_API_KEY` and a `MAILER_FROM` address on a verified domain. The provider cutover assumes there are no legacy provider messages to preserve. No database migration or compatibility adapter is required.
 - Verification passed with simulated Resend responses. Targeted PHPUnit reported 31 tests and 498 assertions with one skipped. Full PHPUnit reported 173 tests and 1,431 assertions with three skipped. Xdebug coverage was 95.19% of lines, 85.71% of methods, and 72.13% of classes. PHPStan, Twig lint, and Deptrac passed.
+
+## 9. ISOLATED APPLICATION TESTS
+
+- Run `bin/php-docker vendor/bin/simple-phpunit -c phpunit.application.xml.dist` to execute the application unit tests with Composer autoloading alone. The password reset request handler tests supply doubles for the limiter and PSR clock. They verify the retry delay and ensure a rejected request stops before account lookup, transaction, or email delivery.
+- The Symfony limiter integration test exercises per-email quotas and fixed-window expiry with in-memory storage. The existing HTTP tests continue to exercise the configured limiter through the application.
+- Verified 22 isolated tests and 16 targeted tests. The full suite passed with 174 tests, 1,440 assertions, and three skips. Xdebug coverage was 95.19% of lines, 85.71% of methods, and 72.13% of classes. PHPStan passed. The full run used `OAUTH_BASE_URL=http://localhost:8080` for the process because the OAuth assertions expect that origin.
