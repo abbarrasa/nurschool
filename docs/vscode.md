@@ -1,9 +1,16 @@
 # VS Code with Docker
 
-Open the repository root in a local VS Code window and run **Developer: Reload
-Window** after installing the recommended extensions. Keep the Compose services
-running (`docker compose up -d`). The VS Code user must be able to run
-`docker compose exec -T nurschool-php php -v` without sudo.
+Open the repository root in a trusted local VS Code window. The built-in PHP
+validator checks syntax on save using the PHP 8.3 CLI in `nurschool-php`. Docker
+must be running, and the VS Code user must be able to run `docker info` without
+sudo. See [Docker access and system users](../README.md#docker-access-and-system-users).
+
+Run **Tasks: Manage Automatic Tasks** and select **Allow Automatic Tasks** to
+start the PHP service when opening the folder. Run **Developer: Reload Window**
+to apply the choice, or run **Start PHP for validation** from **Tasks: Run Task**
+to start it manually. The task runs `docker compose up -d --no-deps --no-recreate nurschool-php`.
+Nginx and MariaDB are only needed for workflows that use them. If a PHP file
+opens before the service starts, save it after startup to refresh its diagnostics.
 
 The workspace settings use `bin/php-docker` as the PHP executable. A container's
 `/usr/local/bin/php` is not a host executable, and `php.validate.executablePath`
@@ -17,7 +24,7 @@ these helpers are translated back to the local workspace.
 
 ## Extensions and navigation
 
-Install the workspace recommendations in `.vscode/extensions.json`:
+Install the extensions you need from the VS Code Marketplace:
 
 - **Intelephense** provides PHP completion and Ctrl+click/F12 on class names,
   imported classes and methods. Keep Composer dependencies installed so `vendor/`
@@ -60,18 +67,17 @@ another container user. The configuration retains the project's analysis level.
 PHPUnit integration tests may require the dedicated database fixtures described
 in the main README. The repository does not contain `bin/phpunit`.
 
-**Terminal > Run Task** exposes PHP lint for the current saved file, full Symfony
-Twig syntax validation, Twig style checks (with entries in Problems), and PHPStan.
-PHP and JavaScript diagnostics run on save; Twiggy also runs Twig-CS-Fixer against
-saved files. Symfony's `lint:twig` task is the authoritative check for registered
-Twig extensions and functions. No tool automatically reformats application files.
+PHP diagnostics run on save. With the relevant extensions installed and
+configured, ESLint and Twiggy can also check JavaScript and Twig files in the
+editor. Run the Symfony `lint:twig` command to check templates with the project's
+registered Twig extensions and functions.
 
 Shared browser MCP configuration is provided in `.vscode/mcp.json`. See
 [AI browser setup](ai-browser.md) for runtime requirements and configuration for
 Codex, Cursor, Claude Code and other MCP clients.
 
-Shared settings, tasks, recommendations and MCP configuration belong under `.vscode/`.
-Other local editor files remain ignored. If opening the folder inside a Dev
+The PHP validation settings, startup task and MCP configuration are shared under
+`.vscode/`. Other local editor files remain ignored. If opening the folder inside a Dev
 Container instead, change the PHP executable settings to `/usr/local/bin/php` in
 that environment; the host adapter is intended for the local VS Code window.
 

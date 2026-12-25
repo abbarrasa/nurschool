@@ -20,6 +20,8 @@
 ###> IDE ###
 /.vscode/*
 !/.vscode/mcp.json
+!/.vscode/settings.json
+!/.vscode/tasks.json
 .editorconfig
 ###< IDE ###
 
